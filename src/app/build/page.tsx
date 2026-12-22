@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 // Whether accounts are on, and who is signed in, is only known per request.
 export const dynamic = 'force-dynamic'
 
+/** The builder has to keep working when the accounts database doesn’t. */
+const noOne = (error: unknown) => {
+  console.error('Could not check who is signed in', error instanceof Error ? error.message : 'unknown')
+  return null
+}
+
 export default async function Page() {
-  return <Builder accounts={accountsEnabled} ways={signInWays} signedIn={(await currentPerson()) !== null} />
+  return <Builder accounts={accountsEnabled} ways={signInWays} signedIn={(await currentPerson().catch(noOne)) !== null} />
 }
