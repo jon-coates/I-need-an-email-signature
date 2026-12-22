@@ -54,6 +54,19 @@ It’s a standard Next.js app, so it runs on Vercel or anywhere that runs Node.
 
 Keep everything in `public/icons` at the same address. Emails that people have already sent load icons from there.
 
+### Analytics
+
+There are none unless you set `NEXT_PUBLIC_GTM_ID`. That turns on a cookie banner and a section on the privacy page, and loads Google Tag Manager for people who accept.
+
+The builder keeps people’s details in the page address, so tags must never read the address themselves. Don’t use All Pages, Initialization or History Change triggers, and turn off enhanced measurement in GA4. Use these events, and set `page_location` to `clean_url` on every GA4 tag:
+
+| Event              | When                                           | Data                       |
+| ------------------ | ---------------------------------------------- | -------------------------- |
+| `site_ready`       | Once, for the Google tag                       | `clean_url`                |
+| `site_page`        | Each page                                      | `clean_url`, `clean_title` |
+| `signature_copied` | A signature is copied                          | `template`, `clean_url`    |
+| `clarity_ok`       | Once, on pages where Microsoft Clarity may run |                            |
+
 ## How it’s made
 
 | Where                    | What                                                                                  |

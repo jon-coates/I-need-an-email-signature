@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CookieSettings } from '@/components/site/cookies'
+import { GTM_ID } from '@/lib/analytics'
 import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -23,8 +25,40 @@ export default function Page() {
           </li>
           <li>Images you prepare are processed on your computer and never uploaded.</li>
           <li>When you add an image link, your browser loads the image from wherever it’s hosted to check that it works.</li>
-          <li>There are no ads, no analytics and no tracking.</li>
+          <li>
+            {GTM_ID ? 'There are no ads. Analytics are off unless you accept them.' : 'There are no ads, no analytics and no tracking.'}
+          </li>
         </ul>
+        {GTM_ID && (
+          <>
+            <h2 id="cookies">Cookies and analytics</h2>
+            <p>
+              If you accept, we load Google Analytics and Microsoft Clarity, using Google Tag Manager. If you decline, or don’t answer, none
+              of them load.
+            </p>
+            <ul>
+              <li>Google Analytics counts visits to each page, and how many signatures are copied from each template.</li>
+              <li>
+                Clarity records how people scroll and click, with the words on the page hidden. It doesn’t run in the builder, or on the
+                teams, sign-in and account pages.
+              </li>
+              <li>We remove signature details from page addresses before we send them to Google.</li>
+              <li>
+                Google and Microsoft also receive your IP address and details about your browser, and may handle them outside your country.
+                Read the <a href="https://policies.google.com/privacy">Google privacy policy</a> and the{' '}
+                <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft privacy statement</a>.
+              </li>
+              <li>
+                Google’s cookies start with _ga and last up to two years. Clarity’s are called _clck and _clsk. Your answer is kept in your
+                browser, so we don’t have to ask again.
+              </li>
+            </ul>
+            <p>
+              You can change your answer at any time in <CookieSettings className="cursor-pointer underline underline-offset-3" />.
+              Declining removes the cookies from this site.
+            </p>
+          </>
+        )}
         <h2>With an account</h2>
         <ul>
           <li>

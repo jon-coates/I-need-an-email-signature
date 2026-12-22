@@ -17,6 +17,11 @@ const config: NextConfig = {
         ],
       },
       {
+        // These addresses can include a saved signature or a person’s details.
+        source: '/:page(build|account|sign-in)',
+        headers: [{ key: 'Referrer-Policy', value: 'origin' }],
+      },
+      {
         // These addresses are in signatures people have already sent.
         source: '/icons/:path*',
         headers: [

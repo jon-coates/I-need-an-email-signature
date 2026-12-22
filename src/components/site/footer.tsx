@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { GUIDES } from '@/content/guides'
 import { LESSONS } from '@/content/lessons'
 import { SITE } from '@/lib/site'
+import { CookieSettings } from './cookies'
 import { Wordmark } from './logo'
 
 export function Footer() {
@@ -63,7 +64,8 @@ export function Footer() {
           <a href="https://unsplash.com/photos/kXmKqYOGA4Y" className="underline underline-offset-2">
             Christina @ wocintechchat.com
           </a>{' '}
-          on Unsplash. The name and details beside it are made up.
+          on Unsplash. The name and details beside it are made up.{' '}
+          <CookieSettings className="hover:text-foreground cursor-pointer underline underline-offset-2" />
         </p>
       </div>
     </footer>

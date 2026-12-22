@@ -15,13 +15,18 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   outputDir: 'test-results/files',
   reporter: 'list',
-  use: { baseURL: url, permissions: ['clipboard-read', 'clipboard-write'] },
+  use: {
+    baseURL: url,
+    permissions: ['clipboard-read', 'clipboard-write'],
+    // Analytics are declined everywhere except in their own tests.
+    storageState: { cookies: [], origins: [{ origin: url, localStorage: [{ name: 'kr:analytics', value: 'no' }] }] },
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
     command: `mkdir -p test-results && npx next dev -p ${PORT} > ${SERVER_LOG} 2>&1`,
     url,
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
-    env: { NEXT_PUBLIC_SITE_URL: url },
+    env: { NEXT_PUBLIC_SITE_URL: url, NEXT_PUBLIC_GTM_ID: 'GTM-TEST' },
   },
 })

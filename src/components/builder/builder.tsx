@@ -50,7 +50,8 @@ import { forTeam, readLocation, toLink, toParams } from '@/lib/sig/link'
 import { DETAIL_KEYS, IMAGE_SLOTS, parseDesign, type Block, type Design, type Details, type ImageSlot } from '@/lib/sig/model'
 import { readingOrder, renderHtml, renderText } from '@/lib/sig/render'
 import { keysOf, usesSlot } from '@/lib/sig/edit'
-import { designFrom, SAMPLE } from '@/lib/sig/templates'
+import { designFrom, SAMPLE, TEMPLATES } from '@/lib/sig/templates'
+import { trackCopied } from '@/lib/analytics'
 import { SITE } from '@/lib/site'
 import { ChecksPanel, summary } from './checks-panel'
 import { DetailsPanel } from './details-panel'
@@ -264,10 +265,11 @@ export function Builder({ accounts, ways, signedIn }: Props) {
               () => false,
             )
       setCopied(ok ? kind : null)
+      if (ok) trackCopied(TEMPLATES.find((t) => t.id === design.template)?.id ?? 'other')
       setInstall(true)
       if (!ok) toast.error('Your browser blocked copying. Download the .htm file instead.')
     },
-    [exportHtml, text],
+    [exportHtml, text, design.template],
   )
 
   const share = async (design_: Design, message: string) => {

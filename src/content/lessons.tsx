@@ -268,7 +268,7 @@ export const LESSONS: Lesson[] = [
     title: 'What’s the best font for an email signature?',
     short: 'Fonts',
     summary: 'Which fonts are safe to use, what size to use, and what happens to your brand font.',
-    minutes: 4,
+    minutes: 5,
     gist: [
       'Use Arial if you’re not sure. Verdana and Georgia are good choices too.',
       'Set contact details at 13 or 14 pixels, which is about 10 points in Outlook.',
@@ -311,6 +311,11 @@ export const LESSONS: Lesson[] = [
           Accessibility guidelines don’t set a minimum size. Anything under 12 pixels is hard to read on a phone, so keep it for small
           print.
         </p>
+        <h2>Should the font be 11 or 12?</h2>
+        <p>
+          In Outlook, either is fine for the email itself, because Outlook measures in points. Make the signature slightly smaller, at 10 or
+          10.5 points. If your app measures in pixels, 11 and 12 are both too small for contact details, so use 13 or 14.
+        </p>
         <h2>Can I use my brand font or a Google font?</h2>
         <p>
           You can put its name in the code, but only people who have it installed will see it. Web pages get around this by downloading the
@@ -331,14 +336,17 @@ export const LESSONS: Lesson[] = [
           , which Microsoft lists as unavailable in Outlook on the web and on phones. Calibri comes with Windows, but Apple doesn’t include
           it on Macs or iPhones. People without them see a different font.
         </p>
-        <h2>Handwriting fonts</h2>
+        <h2>What’s the best font for a fancy signature?</h2>
         <p>
-          A script font has the same problem as a brand font. If you’d like a handwritten sign-off, add it as a small image with your name
-          as the description, and type your name underneath as well.
+          Choose a script font that’s still easy to read when it’s small. Great Vibes and Dancing Script are two free ones on Google Fonts.
+          Other people won’t have it installed, so make your name into a small image. Add your name as the image’s description, and type it
+          underneath as well.
         </p>
+        <h2>How do I make my name stand out?</h2>
+        <p>Set it in bold, a little larger than the rest, and use your brand colour if it’s dark enough to read on white.</p>
         <h2>Keeping it tidy</h2>
         <ul>
-          <li>Use one font. Make your name stand out with bold or a slightly larger size.</li>
+          <li>Use one font.</li>
           <li>Leave underlines for links.</li>
           <li>Avoid long lines in capitals, which are slower to read.</li>
           <li>Choose a dark colour, and check how it looks in dark mode.</li>
