@@ -49,13 +49,13 @@ export default function Page() {
                 <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft privacy statement</a>.
               </li>
               <li>
-                Google’s cookies start with _ga and last up to two years. Clarity’s are called _clck and _clsk. Your answer is kept in your
-                browser, so we don’t have to ask again.
+                Google’s cookies start with _ga and last up to two years. Clarity’s are called _clck and _clsk, and Microsoft can also set
+                its own, such as CLID and MUID. Your answer is kept in your browser, so we don’t have to ask again.
               </li>
             </ul>
             <p>
               You can change your answer at any time in <CookieSettings className="cursor-pointer underline underline-offset-3" />.
-              Declining removes the cookies from this site.
+              Declining removes the cookies from this site. Microsoft’s own have to be cleared in your browser’s settings.
             </p>
           </>
         )}

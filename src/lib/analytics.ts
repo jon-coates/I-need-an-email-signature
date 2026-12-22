@@ -45,23 +45,42 @@ export function canRecord(href: string): boolean {
 
 let loaded = false
 let recording = false
+let wasPrivate = false
 const push = (data: Record<string, unknown>) => window.dataLayer?.push(data)
+
+// Google’s tags only recognise commands sent as an arguments object.
+const gtag: (...args: unknown[]) => void = function () {
+  // oxlint-disable-next-line prefer-rest-params
+  window.dataLayer?.push(arguments)
+}
+
+/**
+ * Google’s script can send events of its own, which don’t use the addresses
+ * set in Tag Manager. These are the values it falls back on.
+ */
+function setPage() {
+  let from = ''
+  try {
+    from = new URL(document.referrer).origin
+  } catch {
+    // There isn’t one.
+  }
+  gtag('set', { page_location: cleanUrl(location.href), page_referrer: from })
+}
 
 function load() {
   if (loaded) return
   loaded = true
   window.dataLayer = window.dataLayer ?? []
-  // Google’s tags only recognise consent commands sent as an arguments object.
-  const gtag: (...args: unknown[]) => void = function () {
-    // oxlint-disable-next-line prefer-rest-params
-    window.dataLayer!.push(arguments)
-  }
   gtag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   })
+  // Google’s script counts the first page itself, whatever Tag Manager says, unless this is set.
+  gtag('set', { send_page_view: false, allow_google_signals: false })
+  setPage()
   push({ 'gtm.start': Date.now(), event: 'gtm.js' })
   push({ event: 'site_ready', clean_url: cleanUrl(location.href) })
   const script = document.createElement('script')
@@ -71,11 +90,20 @@ function load() {
 }
 
 /**
+ * Call this on every page, whatever the visitor’s answer. Clarity sends the
+ * browser’s address when a page closes, so it must never start in a document
+ * whose history holds a private one: the back button would bring it back.
+ */
+export function notePage() {
+  if (!canRecord(location.href)) wasPrivate = true
+}
+
+/**
  * Clarity can’t be switched off once it’s running. Going from a recorded page
  * to a private one therefore has to load a new document, without it.
  */
 function record() {
-  if (recording || !canRecord(location.href)) return
+  if (recording || wasPrivate || !canRecord(location.href)) return
   recording = true
   window.addEventListener(
     'click',
@@ -88,11 +116,6 @@ function record() {
     },
     true,
   )
-  window.addEventListener('popstate', (e) => {
-    if (canRecord(location.href)) return
-    e.stopImmediatePropagation()
-    location.reload()
-  })
   window.clarity ??= (...args: unknown[]) => {
     const queue = window.clarity!
     queue.q = [...(queue.q ?? []), args]
@@ -102,6 +125,7 @@ function record() {
 }
 
 export function trackPage() {
+  if (loaded) setPage()
   load()
   push({ event: 'site_page', clean_url: cleanUrl(location.href), clean_title: document.title })
   record()

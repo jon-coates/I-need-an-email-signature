@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
-import { consent, GTM_ID, stop, trackPage } from '@/lib/analytics'
+import { consent, GTM_ID, notePage, stop, trackPage } from '@/lib/analytics'
 
 const REOPEN = 'kr:cookie-settings'
 let reopened = false
@@ -27,6 +27,8 @@ export function Cookies() {
     () => false,
   )
   const box = useRef<HTMLElement>(null)
+
+  useEffect(notePage, [pathname])
 
   useEffect(() => {
     if (choice === 'no') stop()

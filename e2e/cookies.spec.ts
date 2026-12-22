@@ -42,6 +42,11 @@ test('accepting counts pages and copies without any details', async ({ page, req
   await expect.poll(() => names(page)).toEqual(['gtm.js', 'site_ready', 'site_page', 'clarity_ok'])
   expect(requests).toEqual(['https://www.googletagmanager.com/gtm.js?id=GTM-TEST'])
 
+  // What Google’s own events fall back on.
+  const settings = await page.evaluate(() => JSON.stringify(window.dataLayer))
+  expect(settings).toContain('"send_page_view":false')
+  expect(settings).toMatch(/"page_location":"http:\/\/localhost:3100\/"/)
+
   // Clarity is running, so the builder has to open as a new document without it.
   await page.getByRole('link', { name: 'Build yours' }).first().click()
   await expect(page.locator('[data-ready=true]')).toBeVisible()
@@ -60,20 +65,21 @@ test('accepting counts pages and copies without any details', async ({ page, req
   expect(JSON.stringify(sent)).not.toMatch(/Ada|0491|570156/)
 })
 
-test('going back to the builder reloads it without recording', async ({ page, requests }) => {
-  await page.goto('/build')
+test('Clarity never starts in a tab that came from the builder', async ({ page, requests }) => {
+  await page.goto('/build#name=Ada%20Lim')
   await expect(page.locator('[data-ready=true]')).toBeVisible()
   await expect(banner(page)).toHaveCount(0)
   // The builder updates its address shortly after opening, which would interrupt the click.
-  await expect(page).toHaveURL(/#/)
+  await expect(page).toHaveURL(/template=/)
   await page.getByRole('link', { name: /home page/ }).click()
   await banner(page).getByRole('button', { name: 'Accept' }).click()
-  await expect.poll(() => names(page)).toContain('clarity_ok')
-  await page.goBack()
   await expect.poll(() => names(page)).toEqual(['gtm.js', 'site_ready', 'site_page'])
+  await page.goBack()
   await expect(page.locator('[data-ready=true]')).toBeVisible()
+  await expect.poll(async () => (await names(page)).length).toBe(4)
   expect(await page.evaluate(() => 'clarity' in window)).toBe(false)
-  expect(requests.length).toBe(2)
+  expect(await page.evaluate(() => JSON.stringify(window.dataLayer))).not.toContain('Ada')
+  expect(requests.length).toBe(1)
 })
 
 test('the answer can be changed, which removes the cookies', async ({ page, context }) => {
