@@ -1,0 +1,28 @@
+import type { Metadata, Viewport } from 'next'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { SITE } from '@/lib/site'
+import './globals.css'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name}: a free email signature builder`,
+    template: `%s | ${SITE.name}`,
+  },
+  description: SITE.description,
+  openGraph: { siteName: SITE.name, type: 'website', locale: 'en_AU' },
+  twitter: { card: 'summary_large_image' },
+}
+export const viewport: Viewport = { themeColor: '#ffffff' }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-AU">
+      <body>
+        <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+        <Toaster />
+      </body>
+    </html>
+  )
+}

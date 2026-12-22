@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/familjen-grotesk';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Familjen Grotesk Variable', 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--fix);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-canary: var(--canary);
+  --color-canary-soft: var(--canary-soft);
+  --color-fix: var(--fix);
+  --color-fix-soft: var(--fix-soft);
+  --color-consider: var(--consider);
+  --color-consider-soft: var(--consider-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 12px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #16181d;
+  --muted: #f4f5f7;
+  --muted-foreground: #5a606c;
+  --border: #e3e5ea;
+  --input: #cfd3da;
+  --ring: #3a5bd9;
+  /* The yellow copy in a carbon paper pad. The one brand colour. */
+  --canary: #ffd84d;
+  --canary-soft: #fff7d6;
+  --fix: #b42318;
+  --fix-soft: #fdf0ee;
+  --consider: #8a5a00;
+  --consider-soft: #fdf5e3;
+  --good: #17734b;
+  --good-soft: #ebf7f0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--canary);
+    color: var(--foreground);
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Long-form pages: guides and lessons. */
+@utility prose-kr {
+  & > * + * {
+    margin-top: 1.15rem;
+  }
+  & > h2 {
+    margin-top: 2.75rem;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  & > h3 {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  & > p,
+  & > ul,
+  & > ol {
+    line-height: 1.7;
+  }
+  & > ul,
+  & > ol {
+    padding-left: 1.25rem;
+  }
+  & > ul {
+    list-style: disc;
+  }
+  & > ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.4rem;
+  }
+  & li::marker {
+    color: var(--muted-foreground);
+  }
+  & a:not([class]) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--input);
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  & code {
+    font-size: 0.9em;
+    background: var(--muted);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
