@@ -48,11 +48,11 @@ Browsers don’t send anything after the `#`, so details stay out of server logs
 
 It’s a standard Next.js app, so it runs on Vercel or anywhere that runs Node.
 
-1. Set `NEXT_PUBLIC_SITE_URL` to your final address before you build. It’s written into copied signatures, because the social icons load from there.
+1. Set `NEXT_PUBLIC_SITE_URL` to your final address before you build. It’s used for sign-in, share links and search engines.
 2. If you want accounts, add the other variables and run `npm run db:migrate` against the production database.
 3. Read `src/app/(site)/privacy/page.tsx` and change it to match how you run the site.
 
-Keep everything in `public/icons` at the same address. Emails that people have already sent load icons from there.
+Nothing in a signature loads from the site. If your copy has been running since signatures had social icons, keep `public/icons` where it is, because emails already sent may load them.
 
 ### Analytics
 
@@ -96,4 +96,4 @@ The account tests need a database and are skipped without one.
 
 ## Licence
 
-[MIT](LICENSE). The social icons are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. The sample photo is by [Christina @ wocintechchat.com](https://unsplash.com/photos/kXmKqYOGA4Y) under the [Unsplash licence](https://unsplash.com/license), so the MIT licence doesn’t cover it. Support data is from Can I email. This project isn’t affiliated with any of the mail apps or social networks it mentions.
+[MIT](LICENSE). The sign-in icons, and the older icons in `public/icons`, are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. The sample photo is by [Christina @ wocintechchat.com](https://unsplash.com/photos/kXmKqYOGA4Y) under the [Unsplash licence](https://unsplash.com/license), so the MIT licence doesn’t cover it. Support data is from Can I email. This project isn’t affiliated with any of the mail apps or social networks it mentions.

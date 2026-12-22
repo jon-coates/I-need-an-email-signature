@@ -342,3 +342,19 @@ describe('readColour', () => {
     for (const text of ['', 'blue', '#12345', '300, 0, 0', 'red;}', '1f3fbf00']) expect(readColour(text), text).toBeNull()
   })
 })
+
+describe('social links', () => {
+  it('are words, so nothing in a signature loads from this site', () => {
+    for (const t of TEMPLATES) {
+      const d = designFrom(t.id, { ...SAMPLE, images: emptyDetails().images })
+      expect(renderHtml(d, { origin: 'https://site.test' }), t.id).not.toMatch(/site\.test|<img/)
+    }
+  })
+  it('replace the icons that older links asked for', () => {
+    const d = fromParams(
+      new URLSearchParams('template=side-by-side&name=Ada&icons=brand&iconSize=24&linkedin=https://linkedin.com/in/ada'),
+    )!
+    expect(renderHtml(d)).toContain('>LinkedIn</a>')
+    expect(renderHtml(d)).not.toContain('<img')
+  })
+})

@@ -1,62 +1,11 @@
-/**
- * Builds the PNGs in public/icons and public/samples.
- *
- * Email needs PNG files at fixed addresses. The addresses end up in signatures
- * that people keep for years, so never rename or move a file that has shipped.
- */
-import { mkdir, writeFile } from 'node:fs/promises'
+/** Builds the sample pictures in public/samples. */
+import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import * as fa from '@fortawesome/free-brands-svg-icons'
 import sharp from 'sharp'
 
 const root = path.join(import.meta.dirname, '..', 'public')
-const SIZE = 64 // Twice the largest size a signature shows them at.
-
-const PLATFORMS = {
-  linkedin: [fa.faLinkedinIn, '#0a66c2'],
-  instagram: [fa.faInstagram, '#d62976'],
-  facebook: [fa.faFacebookF, '#0866ff'],
-  x: [fa.faXTwitter, '#111111'],
-  youtube: [fa.faYoutube, '#e00000'],
-  tiktok: [fa.faTiktok, '#111111'],
-  github: [fa.faGithub, '#24292f'],
-  threads: [fa.faThreads, '#111111'],
-  bluesky: [fa.faBluesky, '#0a7aff'],
-  mastodon: [fa.faMastodon, '#6364ff'],
-  whatsapp: [fa.faWhatsapp, '#128c4a'],
-  behance: [fa.faBehance, '#0057ff'],
-  dribbble: [fa.faDribbble, '#d1366e'],
-  medium: [fa.faMediumM, '#111111'],
-  pinterest: [fa.faPinterestP, '#bd081c'],
-  vimeo: [fa.faVimeoV, '#0f7ea3'],
-}
-
-/** A white glyph on its own disc, so it reads on light and dark backgrounds. */
-function badge([w, h, , , d], fill) {
-  const box = SIZE * 0.54
-  const scale = box / Math.max(w, h)
-  const x = (SIZE - w * scale) / 2
-  const y = (SIZE - h * scale) / 2
-  const paths = [d]
-    .flat()
-    .map((p) => `<path d="${p}"/>`)
-    .join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}"><circle cx="32" cy="32" r="32" fill="${fill}"/><g fill="#fff" transform="translate(${x} ${y}) scale(${scale})">${paths}</g></svg>`
-}
 
 const png = (svg) => sharp(Buffer.from(svg), { density: 144 })
-
-for (const style of ['brand', 'dark', 'grey']) {
-  const dir = path.join(root, 'icons', style)
-  await mkdir(dir, { recursive: true })
-  await Promise.all(
-    Object.entries(PLATFORMS).map(async ([name, [icon, colour]]) => {
-      const fill = style === 'brand' ? colour : style === 'dark' ? '#3a3d42' : '#767b84'
-      const out = await png(badge(icon.icon, fill)).resize(SIZE, SIZE).png({ palette: true, compressionLevel: 9 }).toBuffer()
-      await writeFile(path.join(dir, `${name}.png`), out)
-    }),
-  )
-}
 
 const samples = path.join(root, 'samples')
 await mkdir(samples, { recursive: true })

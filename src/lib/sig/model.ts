@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * The signature document. It has three independent parts:
  * - details: the words, images and profiles (what changes from person to person)
- * - look: type, colour and icon settings
+ * - look: type and colour settings
  * - layout: rows of columns of blocks (what a template provides)
  *
  * Everything that reaches the renderer goes through `parseDesign`, because a
@@ -138,8 +138,6 @@ const lookSchema = z.object({
   accent: z.string().regex(HEX).default('#1f3fbf'),
   ink: z.string().regex(HEX).default('#1a1a1a'),
   muted: z.string().regex(HEX).default('#5f6368'),
-  icons: z.enum(['brand', 'dark', 'grey', 'text']).default('dark'),
-  iconSize: z.number().min(16).max(32).default(22),
 })
 export type Look = z.infer<typeof lookSchema>
 

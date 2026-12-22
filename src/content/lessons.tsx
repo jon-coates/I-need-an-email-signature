@@ -241,8 +241,7 @@ export const LESSONS: Lesson[] = [
             <strong>Avoid pure white boxes around text.</strong> Some apps darken the box and some don’t.
           </li>
           <li>
-            <strong>Use icons with their own shape.</strong> The social icons here are white marks on a solid disc, so they show up either
-            way.
+            <strong>Keep social links as words.</strong> Mail apps can recolour text for dark mode, but a dark icon can disappear.
           </li>
           <li>
             <strong>Check your accent colour.</strong> The builder tests the recoloured version for contrast and tells you if it gets hard
@@ -585,8 +584,8 @@ export const LESSONS: Lesson[] = [
             [<code key="6">linkedin, instagram, x, github…</code>, 'Profile links, one for each network'],
             [<code key="7">accent, ink, muted</code>, 'Colours as six digits, such as 1f3fbf'],
             [
-              <code key="8">font, size, icons, iconSize</code>,
-              'arial, verdana, tahoma, trebuchet, georgia, times or courier. Icons can be dark, grey, brand or text',
+              <code key="8">font, size</code>,
+              'arial, verdana, tahoma, trebuchet, georgia, times or courier. Size is in pixels, from 10 to 18',
             ],
             [<code key="9">layout</code>, 'A packed custom layout. Copy it from a link the builder made'],
           ]}

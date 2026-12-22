@@ -92,7 +92,7 @@ export const TEMPLATES: Template[] = [
     name: 'Plain',
     blurb: 'No images at all, so there is nothing to block, break or host.',
     tags: ['No images'],
-    look: { accent: '#0b6b53', font: 'arial', icons: 'text' },
+    look: { accent: '#0b6b53', font: 'arial' },
     layout: () =>
       build([
         {

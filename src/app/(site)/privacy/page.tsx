@@ -70,8 +70,9 @@ export default function Page() {
         </ul>
         <h2>In the emails you send</h2>
         <p>
-          Signatures carry no tracking. If you use our social icons, a reader’s mail app loads them from this site, and our host may briefly
-          log that request like any other. To avoid it, use text links or host the icons yourself.
+          Signatures carry no tracking, and nothing in them loads from this site. If you add a photo, logo or banner, a reader’s mail app
+          loads it from wherever you host it. Signatures copied before 23 December 2026 may include social icons, which still load from
+          here.
         </p>
         <h2>Deleting things</h2>
         <p>

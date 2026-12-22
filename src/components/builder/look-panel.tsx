@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
 import { contrast, readColour, renderHtml } from '@/lib/sig/render'
 import { sampleFrom, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
@@ -204,34 +203,6 @@ export function LookPanel({ design, edit }: { design: Design; edit: Edit }) {
             onValueChange={([size]) => set({ size }, 'size')}
           />
         </div>
-      </section>
-
-      <section className="grid gap-3">
-        <h3 className="text-base font-semibold">Social icons</h3>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          value={look.icons}
-          onValueChange={(v) => v && set({ icons: v as Look['icons'] })}
-          aria-label="Icon style"
-          className="w-full"
-        >
-          {(['dark', 'grey', 'brand', 'text'] as const).map((s) => (
-            <ToggleGroupItem key={s} value={s} className="h-10 flex-1 gap-1.5 px-2">
-              {s === 'text' ? (
-                'Text'
-              ) : (
-                <img
-                  src={`/icons/${s}/linkedin.png`}
-                  alt={{ dark: 'Dark', grey: 'Grey', brand: 'Brand colours' }[s]}
-                  width={20}
-                  height={20}
-                />
-              )}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <Hint>Text links always show up, even with images off.</Hint>
       </section>
     </div>
   )

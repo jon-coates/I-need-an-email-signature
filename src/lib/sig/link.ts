@@ -25,7 +25,7 @@ import { designFrom, getTemplate, isCustom, TEMPLATES } from './templates'
  * a ? also work, for tools that can only build those.
  */
 
-const LOOK_KEYS = ['accent', 'ink', 'muted', 'font', 'icons', 'size', 'iconSize'] as const
+const LOOK_KEYS = ['accent', 'ink', 'muted', 'font', 'size'] as const
 const imageParams = (slot: string) => [slot, `${slot}Alt`, `${slot}Link`] as const
 
 const toBase64Url = (bytes: Uint8Array) => {
@@ -104,7 +104,7 @@ export function fromParams(p: URLSearchParams): Design | null {
     const value = p.get(key)
     if (value === null) continue
     const typed =
-      key === 'size' || key === 'iconSize'
+      key === 'size'
         ? Number(value)
         : key === 'accent' || key === 'ink' || key === 'muted'
           ? `#${value.replace('#', '').toLowerCase()}`

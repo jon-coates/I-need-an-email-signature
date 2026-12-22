@@ -11,7 +11,7 @@ import { FONTS, PLATFORM_LABELS, safeUrl, type Block, type Column, type Design, 
  */
 
 export interface RenderOptions {
-  /** Site origin, put in front of images this site hosts (icons, samples). */
+  /** Site origin, put in front of images this site hosts (the samples). */
   origin?: string
   /** Stand-ins for empty details, drawn faintly. Preview only. */
   ghosts?: Details
@@ -121,10 +121,6 @@ const CONTACT_LABEL = {
 
 const absolute = (ctx: Ctx, src: string) => (src.startsWith('/') ? `${ctx.o.origin ?? ''}${src}` : src)
 
-export function iconPath(platform: string, style: 'brand' | 'dark' | 'grey') {
-  return `/icons/${style}/${platform}.png`
-}
-
 /** The inside of one block, or '' when it has nothing to show. */
 function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | null {
   const { details, look } = ctx.d
@@ -177,24 +173,12 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
       const ghosts = list.length ? [] : (samples?.socials ?? [])
       const all = list.length ? list : ghosts
       if (!all.length) return null
-      if (look.icons === 'text') {
-        const colour = ghosts.length ? GHOST : look.accent
-        return {
-          html: all
-            .map((s) => anchor(safeUrl(s.url), PLATFORM_LABELS[s.platform], colour))
-            .join(` <span style="color:${look.muted}">&nbsp;|&nbsp;</span> `),
-          style: font(ctx, -1, colour),
-        }
-      }
-      const style = look.icons
-      const cells = all.map((s, i) => {
-        const label = PLATFORM_LABELS[s.platform]
-        const img = `<img src="${escapeHtml(absolute(ctx, iconPath(s.platform, style)))}" alt="${label}" width="${look.iconSize}" height="${look.iconSize}" border="0" style="display:block;${ghosts.length ? 'opacity:.4;' : ''}font-size:10px;color:${look.muted}">`
-        return `<td style="padding:0 ${i === all.length - 1 ? 0 : 8}px 0 0">${anchor(safeUrl(s.url), img, look.muted)}</td>`
-      })
+      const colour = ghosts.length ? GHOST : look.accent
       return {
-        html: `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${cells.join('')}</tr></table>`,
-        style: '',
+        html: all
+          .map((s) => anchor(safeUrl(s.url), PLATFORM_LABELS[s.platform], colour))
+          .join(` <span style="color:${look.muted}">&nbsp;|&nbsp;</span> `),
+        style: font(ctx, -1, colour),
       }
     }
     case 'button': {

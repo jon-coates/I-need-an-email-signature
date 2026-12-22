@@ -770,6 +770,6 @@ function BlockSettings({ b, set }: { b: Block; set: (patch: Partial<Block>, key?
     case 'space':
       return <Range label="Height" value={b.height} min={2} max={40} onChange={(height) => set({ height }, 'height')} />
     case 'social':
-      return <p className="text-muted-foreground text-sm">Add links under Details, and choose the icon style under Design.</p>
+      return <p className="text-muted-foreground text-sm">Add links under Details. They use your accent colour.</p>
   }
 }

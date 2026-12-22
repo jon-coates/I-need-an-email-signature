@@ -45,13 +45,7 @@ export function minWidth(d: Design): number {
       const cols = r.cols.filter((c) => c.blocks.length)
       return cols.reduce((sum, c, i) => {
         const widths = c.blocks.map((b) =>
-          b.type === 'image' && d.details.images[b.slot].src
-            ? b.width
-            : b.type === 'text' || b.type === 'contact'
-              ? 150
-              : b.type === 'social' && d.look.icons !== 'text'
-                ? d.details.socials.length * (d.look.iconSize + 8)
-                : 0,
+          b.type === 'image' && d.details.images[b.slot].src ? b.width : b.type === 'text' || b.type === 'contact' ? 150 : 0,
         )
         return sum + Math.max(0, ...widths) + (i ? r.gap * (c.rule ? 2 : 1) : 0)
       }, 0)
@@ -77,7 +71,7 @@ const international = (phone: string): string | null => {
     : null
 }
 
-export function runChecks(design: Design, html: string, probes: Partial<Record<ImageSlot, Probe>> = {}, siteHost = ''): Check[] {
+export function runChecks(design: Design, html: string, probes: Partial<Record<ImageSlot, Probe>> = {}): Check[] {
   const { details, look } = design
   const out: Check[] = []
   const add = (c: Check) => out.push(c)
@@ -271,22 +265,6 @@ export function runChecks(design: Design, html: string, probes: Partial<Record<I
       learn: 'hosting-images',
     })
 
-  if (siteHost && look.icons !== 'text' && details.socials.length && blocks(design).some((b) => b.type === 'social'))
-    add({
-      id: 'icons-host',
-      level: 'consider',
-      title: 'Your social icons load from this site',
-      detail: 'That works. If you’d rather not depend on us, switch the icons to text links or host copies yourself.',
-      why: 'If this site ever closed, the icons in emails you’d already sent would stop loading. The links would still work.',
-      technical: `They’re static files under ${siteHost}/icons, and they’re in the open source repository.`,
-      learn: 'hosting-images',
-      target: 'look',
-      fix: {
-        label: 'Use text links',
-        apply: (d) => ({ ...d, look: { ...d.look, icons: 'text' } }),
-      },
-    })
-
   // Colour.
   const low = (['ink', 'muted', 'accent'] as const).filter(
     (tone) =>
@@ -314,7 +292,7 @@ export function runChecks(design: Design, html: string, probes: Partial<Record<I
     blocks(design).flatMap((b) => {
       if (b.type === 'text') return [b.tone]
       if (b.type === 'contact') return b.labels === 'none' ? [b.tone] : [b.tone, 'accent' as const]
-      return b.type === 'social' && details.socials.length && look.icons === 'text' ? ['accent' as const] : []
+      return b.type === 'social' && details.socials.length ? ['accent' as const] : []
     }),
   )
   const worst = Math.min(

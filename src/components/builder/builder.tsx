@@ -239,12 +239,11 @@ export function Builder({ accounts, ways, signedIn }: Props) {
 
   const site = SITE.url.startsWith('http://localhost') ? origin : SITE.url
   const exportHtml = useMemo(() => renderHtml(sized, { origin: site }), [sized, site])
-  // Previews load icons from wherever this page is running.
   // The last step shows exactly what will be copied.
   const placeholders = advanced || step < 2 || !exportHtml
   const previewHtml = useMemo(() => renderHtml(sized, { ghosts: placeholders ? GHOSTS : undefined, editable: true }), [sized, placeholders])
   const text = useMemo(() => renderText(sized), [sized])
-  const checks = useMemo(() => runChecks(sized, exportHtml, slotProbes, new URL(site).host), [sized, exportHtml, slotProbes, site])
+  const checks = useMemo(() => runChecks(sized, exportHtml, slotProbes), [sized, exportHtml, slotProbes])
   const toFix = checks.filter((c) => c.level === 'fix').length
   const ghosts = useMemo(() => previewHtml !== renderHtml(sized, { editable: true }), [previewHtml, sized])
 
