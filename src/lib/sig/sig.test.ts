@@ -5,7 +5,7 @@ import { applyDrop, findBlock, moveBlock, needs, removeColumn, removeSlot, row }
 import { assessImageUrl, isDarkOnClear } from './image-url'
 import { forTeam, fromParams, packLayout, readLocation, teamLinks, toLink, toParams, unpackLayout } from './link'
 import { emptyDetails, parseDesign, safeUrl, type Design } from './model'
-import { readingOrder, renderHtml, renderText, resolveText, telHref } from './render'
+import { readColour, readingOrder, renderHtml, renderText, resolveText, telHref } from './render'
 import { designFrom, isCustom, SAMPLE, switchTemplate, TEMPLATES } from './templates'
 
 const strip = (d: Design) => JSON.parse(JSON.stringify(d, (k, v) => (k === 'id' ? undefined : v)))
@@ -330,5 +330,15 @@ describe('input safety', () => {
   it('refuses malformed designs', () => {
     expect(parseDesign({})).toBeNull()
     expect(parseDesign({ ...designFrom('plain'), look: { accent: 'red;x:y' } })).toBeNull()
+  })
+})
+
+describe('readColour', () => {
+  it('takes the ways people paste colours', () => {
+    for (const text of ['#1f3fbf', '1F3FBF', ' #1f3fbf ', '31, 63, 191', 'rgb(31 63 191)']) expect(readColour(text), text).toBe('#1f3fbf')
+    expect(readColour('#13b')).toBe('#1133bb')
+  })
+  it('refuses anything else', () => {
+    for (const text of ['', 'blue', '#12345', '300, 0, 0', 'red;}', '1f3fbf00']) expect(readColour(text), text).toBeNull()
   })
 })

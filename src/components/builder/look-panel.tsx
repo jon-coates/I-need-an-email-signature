@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
-import { contrast, renderHtml } from '@/lib/sig/render'
+import { contrast, readColour, renderHtml } from '@/lib/sig/render'
 import { sampleFrom, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
 import { Hint } from './tips'
 import type { Edit } from './use-design'
@@ -88,10 +88,21 @@ export function Swatches({ design, edit }: { design: Design; edit: Edit }) {
   )
 }
 
-function ColourField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
+export function ColourField({
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  hint?: string
+}) {
   const [draft, setDraft] = useState<string | null>(null)
   const id = `colour-${label.replace(/\W/g, '')}`
   const ratio = contrast(value, '#ffffff')
+  const wrong = draft !== null && draft.trim() !== '' && !readColour(draft)
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -100,24 +111,34 @@ function ColourField({ label, value, onChange, hint }: { label: string; value: s
           type="color"
           aria-label={`${label} picker`}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            setDraft(null)
+            onChange(e.target.value)
+          }}
           className="border-input size-9 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
         />
         <Input
           id={id}
           value={draft ?? value}
-          maxLength={7}
+          maxLength={24}
+          aria-invalid={wrong}
+          aria-describedby={`${id}-note`}
           spellCheck={false}
           className="w-28 tabular-nums"
           onChange={(e) => {
             setDraft(e.target.value)
-            const hex = `#${e.target.value.replace('#', '')}`
-            if (/^#[0-9a-f]{6}$/i.test(hex)) onChange(hex.toLowerCase())
+            const colour = readColour(e.target.value)
+            // A short code could be the start of a long one, so wait until they leave the field.
+            if (colour && e.target.value.trim().replace('#', '').length > 3) onChange(colour)
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            const colour = draft === null ? null : readColour(draft)
+            if (colour && colour !== value) onChange(colour)
+            if (!wrong) setDraft(null)
+          }}
         />
-        <span className={cn('text-[0.8125rem]', ratio >= 4.5 ? 'text-good' : 'text-fix')}>
-          {ratio >= 4.5 ? 'Easy to read' : 'Too pale for text'}
+        <span id={`${id}-note`} className={cn('text-[0.8125rem] leading-snug', !wrong && ratio >= 4.5 ? 'text-good' : 'text-fix')}>
+          {wrong ? 'Use a code like #1f3fbf' : ratio >= 4.5 ? 'Easy to read' : 'Too pale for text'}
         </span>
       </div>
       {hint && <Hint>{hint}</Hint>}

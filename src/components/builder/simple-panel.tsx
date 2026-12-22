@@ -13,7 +13,7 @@ import { isCustom } from '@/lib/sig/templates'
 import { SocialLinks } from './details-panel'
 import { Field } from './field'
 import { ImageStatus, SLOTS } from './images-panel'
-import { Swatches, TemplatePicker } from './look-panel'
+import { ColourField, Swatches, TemplatePicker } from './look-panel'
 import type { Edit } from './use-design'
 
 export type Step = 0 | 1 | 2
@@ -122,6 +122,12 @@ function Pick({ design, edit }: Props) {
       <section className="grid gap-3">
         <h3 className="text-base font-semibold">Colour</h3>
         <Swatches design={design} edit={edit} />
+        <ColourField
+          label="Or use your own"
+          value={design.look.accent}
+          onChange={(accent) => edit((d) => ({ ...d, look: { ...d.look, accent } }), 'accent')}
+          hint="Paste your brand colour’s code, or click the square to choose one."
+        />
       </section>
     </div>
   )

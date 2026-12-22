@@ -356,6 +356,16 @@ export function luminance(hex: string): number {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
 }
 
+/** Reads a colour the way people paste them: 1f3fbf, #13b, or 31, 63, 191. */
+export function readColour(input: string): string | null {
+  const text = input.trim().toLowerCase()
+  const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/.exec(text)?.[1]
+  if (hex) return `#${hex.length === 3 ? hex.replace(/./g, '$&$&') : hex}`
+  const rgb = /^(?:rgb\()?\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/.exec(text)?.slice(1).map(Number)
+  if (!rgb || rgb.some((n) => n > 255)) return null
+  return `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('')}`
+}
+
 export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
