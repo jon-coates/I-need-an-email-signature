@@ -60,10 +60,10 @@ export default function Home() {
     <>
       <section className="wrap grid items-center gap-10 pt-12 md:pt-16 lg:grid-cols-[1fr_1.12fr] lg:gap-14">
         <div className="grid gap-6">
-          <h1 className="text-[2.75rem] leading-[1.02] font-semibold sm:text-6xl">See your email signature the way other people will</h1>
+          <h1 className="text-[2.75rem] leading-[1.02] font-semibold sm:text-6xl">Make one that still looks good after you hit send</h1>
           <p className="text-muted-foreground max-w-[46ch] text-lg leading-relaxed md:text-xl">
-            Fill in your details, pick a design, then check it in Gmail, Outlook and Apple Mail. Try it with images off, in dark mode and on
-            a phone before you copy it.
+            Fill in your details, pick a design, then see your signature the way other people will, in Gmail, Outlook and Apple Mail. Try it
+            with images off, in dark mode and on a phone before you copy it.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg" className="h-12 px-6 text-base">

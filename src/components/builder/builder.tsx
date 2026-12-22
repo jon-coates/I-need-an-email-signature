@@ -322,7 +322,7 @@ export function Builder({ accounts, ways, signedIn }: Props) {
       <div className="flex h-dvh flex-col" data-ready={ready}>
         <h1 className="sr-only">Email signature builder</h1>
         <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3 md:gap-2 md:px-4">
-          <Link href="/" aria-label="Kind Regards home" className="mr-1 rounded-md">
+          <Link href="/" aria-label={`${SITE.name}, home page`} className="mr-1 rounded-md">
             <Mark />
           </Link>
           {saved ? (

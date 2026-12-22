@@ -7,7 +7,7 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name}: a free email signature builder`,
+    default: `${SITE.name}: a free builder with previews`,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,

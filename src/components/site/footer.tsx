@@ -7,7 +7,7 @@ import { Wordmark } from './logo'
 export function Footer() {
   const columns = [
     {
-      title: 'Kind Regards',
+      title: 'Make one',
       links: [
         ['/build', 'Build a signature'],
         ['/templates', 'Templates'],

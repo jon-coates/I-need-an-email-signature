@@ -23,11 +23,11 @@ await page.setContent(`<style>
 body{width:1200px;height:630px;background:#ffd84d;color:#16181d;font-family:F;display:grid;grid-template-columns:520px 1fr;gap:56px;padding:72px 0 72px 72px;overflow:hidden}
 .l{display:flex;flex-direction:column;justify-content:space-between}
 .b{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:650;letter-spacing:-.02em}
-.b svg{width:52px;height:52px}.b rect{fill:#fff}
-h1{font-size:68px;line-height:1.02;font-weight:650;letter-spacing:-.035em}
-p{font-size:26px}
+.b svg{width:72px;height:72px}.b rect{fill:#fff}
+h1{font-size:84px;line-height:1.02;font-weight:650;letter-spacing:-.035em}
+p{font-size:26px;line-height:1.35;text-wrap:balance}
 img{width:640px;align-self:center;border-radius:20px;box-shadow:0 30px 60px -20px #16181d55}
-</style><div class="l"><div class="b">${mark}Kind Regards</div><h1>See your email signature the way other people will</h1><p>Free and open source</p></div><img src="data:image/png;base64,${shot}">`)
+</style><div class="l"><div class="b">${mark}</div><h1>I need an email signature</h1><p>Make one that still looks good after you hit send.<br>Free and open source.</p></div><img src="data:image/png;base64,${shot}">`)
 await page.evaluate(() => document.fonts.ready)
 await page.screenshot({ path: 'src/app/opengraph-image.png', scale: 'css' })
 await browser.close()

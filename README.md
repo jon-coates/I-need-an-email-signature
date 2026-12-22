@@ -1,8 +1,8 @@
-# Kind Regards
+# I need an email signature
 
 A free email signature builder. Pick a template, fill in your details, and see how it looks in Gmail, Outlook and Apple Mail, with images off, in dark mode and on a phone. Then copy it and follow the guide for your mail app.
 
-![A yellow card reading “See your email signature the way other people will”, beside a signature previewed in Gmail](src/app/opengraph-image.png)
+![A yellow card reading “I need an email signature”, beside a signature previewed in Gmail](src/app/opengraph-image.png)
 
 ## What it does
 
@@ -82,4 +82,4 @@ The account tests need a database and are skipped without one.
 
 ## Licence
 
-[MIT](LICENSE). The social icons are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. Support data is from Can I email. Kind Regards isn’t affiliated with any of the mail apps or social networks it mentions.
+[MIT](LICENSE). The social icons are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. Support data is from Can I email. This project isn’t affiliated with any of the mail apps or social networks it mentions.

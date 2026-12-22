@@ -16,7 +16,11 @@ export function Mark({ className }: { className?: string }) {
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('font-display flex items-center gap-2 text-[1.0625rem] font-semibold tracking-tight whitespace-nowrap', className)}>
-      <Mark /> Kind Regards
+      <Mark className="shrink-0" />
+      <span className="max-lg:text-[0.9375rem] max-lg:leading-[1.1]">
+        I need an <br className="lg:hidden" />
+        email signature
+      </span>
     </span>
   )
 }

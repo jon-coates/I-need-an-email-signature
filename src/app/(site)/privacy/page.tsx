@@ -4,7 +4,7 @@ import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What Kind Regards stores, where, and how to delete it.',
+  description: 'What this site stores, where, and how to delete it.',
   alternates: { canonical: '/privacy' },
 }
 

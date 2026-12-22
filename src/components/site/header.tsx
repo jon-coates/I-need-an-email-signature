@@ -32,7 +32,7 @@ export function Header() {
               href={n.href}
               aria-current={path.startsWith(n.href) ? 'page' : undefined}
               className={cn(
-                'hover:text-foreground rounded-md px-3 py-2 text-[0.9375rem]',
+                'hover:text-foreground rounded-md px-3 py-2 text-[0.9375rem] whitespace-nowrap',
                 path.startsWith(n.href) ? 'text-foreground font-medium' : 'text-muted-foreground',
               )}
             >
