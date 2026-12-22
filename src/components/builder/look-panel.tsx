@@ -9,13 +9,24 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { defaultLook, FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
+import { FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
 import { contrast, renderHtml } from '@/lib/sig/render'
-import { designFrom, SAMPLE, TEMPLATES } from '@/lib/sig/templates'
+import { designFrom, SAMPLE, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
 import { Hint } from './tips'
 import type { Edit } from './use-design'
 
-const SWATCHES = ['#1f3fbf', '#00677f', '#0b6b53', '#4a6b00', '#8a5a00', '#d14900', '#b3261e', '#a3195b', '#5b2a86', '#1a1a1a']
+const SWATCHES = [
+  ['#1f3fbf', 'Blue'],
+  ['#00677f', 'Teal'],
+  ['#0b6b53', 'Green'],
+  ['#4a6b00', 'Olive'],
+  ['#8a5a00', 'Ochre'],
+  ['#d14900', 'Orange'],
+  ['#b3261e', 'Red'],
+  ['#a3195b', 'Pink'],
+  ['#5b2a86', 'Purple'],
+  ['#1a1a1a', 'Black'],
+]
 
 /** A template drawn small, with sample details. */
 export function TemplateThumb({ id, className }: { id: string; className?: string }) {
@@ -25,6 +36,54 @@ export function TemplateThumb({ id, className }: { id: string; className?: strin
       <div className="w-[200%] origin-top-left scale-50">
         <MailFrame html={html} title="Template preview" />
       </div>
+    </div>
+  )
+}
+
+export function TemplatePicker({ design, edit, tags }: { design: Design; edit: Edit; tags?: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {TEMPLATES.map((t) => {
+        const on = design.template === t.id
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => edit((d) => switchTemplate(d, t.id))}
+            className={cn(
+              'focus-visible:ring-ring/50 relative grid content-between gap-2 overflow-hidden rounded-lg border p-2.5 text-left outline-none transition-colors focus-visible:ring-[3px]',
+              on ? 'border-foreground ring-foreground ring-1' : 'hover:border-input hover:bg-muted/60',
+            )}
+          >
+            <TemplateThumb id={t.id} className={tags ? 'h-[92px]' : 'h-[72px]'} />
+            <span className="grid text-[0.8125rem]">
+              <span className="font-medium">{t.name}</span>
+              {tags && <span className="text-muted-foreground text-xs">{t.tags.join(', ')}</span>}
+            </span>
+            {on && <Check className="bg-foreground text-background absolute right-2 bottom-2.5 size-4 rounded-full p-0.5" />}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Swatches({ design, edit }: { design: Design; edit: Edit }) {
+  return (
+    <div className="flex flex-wrap gap-2.5" role="group" aria-label="Accent colours">
+      {SWATCHES.map(([hex, name]) => (
+        <button
+          key={hex}
+          type="button"
+          aria-label={name}
+          title={name}
+          aria-pressed={design.look.accent === hex}
+          onClick={() => edit((d) => ({ ...d, look: { ...d.look, accent: hex } }))}
+          style={{ background: hex }}
+          className="focus-visible:ring-ring/50 aria-pressed:ring-foreground size-7 rounded-full outline-none ring-offset-2 focus-visible:ring-[3px] aria-pressed:ring-2"
+        />
+      ))}
     </div>
   )
 }
@@ -75,51 +134,12 @@ export function LookPanel({ design, edit }: { design: Design; edit: Edit }) {
       <section className="grid gap-3">
         <h3 className="text-base font-semibold">Template</h3>
         <Hint>Switching keeps your details. It replaces any layout changes, and you can undo it.</Hint>
-        <div className="grid grid-cols-2 gap-2">
-          {TEMPLATES.map((t) => {
-            const on = design.template === t.id
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() =>
-                  edit((d) => ({
-                    ...d,
-                    template: t.id,
-                    look: defaultLook(t.look),
-                    layout: t.layout(),
-                  }))
-                }
-                className={cn(
-                  'focus-visible:ring-ring/50 relative grid gap-2 overflow-hidden rounded-lg border p-2.5 text-left outline-none transition-colors focus-visible:ring-[3px]',
-                  on ? 'border-foreground ring-foreground ring-1' : 'hover:border-input hover:bg-muted/60',
-                )}
-              >
-                <TemplateThumb id={t.id} className="h-[72px]" />
-                <span className="text-[0.8125rem] font-medium">{t.name}</span>
-                {on && <Check className="bg-foreground text-background absolute right-2 bottom-2.5 size-4 rounded-full p-0.5" />}
-              </button>
-            )
-          })}
-        </div>
+        <TemplatePicker design={design} edit={edit} />
       </section>
 
       <section className="grid gap-4">
         <h3 className="text-base font-semibold">Colour</h3>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Accent colours">
-          {SWATCHES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={`Accent ${c}`}
-              aria-pressed={look.accent === c}
-              onClick={() => set({ accent: c })}
-              style={{ background: c }}
-              className="focus-visible:ring-ring/50 aria-pressed:ring-foreground size-7 rounded-full outline-none ring-offset-2 focus-visible:ring-[3px] aria-pressed:ring-2"
-            />
-          ))}
-        </div>
+        <Swatches design={design} edit={edit} />
         <ColourField label="Accent" value={look.accent} onChange={(accent) => set({ accent }, 'accent')} />
         <ColourField label="Main text" value={look.ink} onChange={(ink) => set({ ink }, 'ink')} />
         <ColourField label="Quiet text" value={look.muted} onChange={(muted) => set({ muted }, 'muted')} />

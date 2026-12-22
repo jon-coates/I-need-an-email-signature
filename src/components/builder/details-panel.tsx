@@ -10,11 +10,70 @@ import { Field } from './field'
 import { Hint } from './tips'
 import type { Edit } from './use-design'
 
+export function SocialLinks({ design, edit }: { design: Design; edit: Edit }) {
+  const d = design.details
+  const setSocials = (socials: typeof d.socials, key = '') => edit((x) => ({ ...x, details: { ...x.details, socials } }), key)
+  const unused = PLATFORMS.filter((p) => !d.socials.some((s) => s.platform === p))
+  return (
+    <div className="grid gap-3">
+      {d.socials.map((s, i) => (
+        <div key={`${s.platform}-${i}`} className="flex gap-2">
+          <Select
+            value={s.platform}
+            onValueChange={(v) => setSocials(d.socials.map((x, n) => (n === i ? { ...x, platform: v as Platform } : x)))}
+          >
+            <SelectTrigger className="w-32 shrink-0" aria-label="Network">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PLATFORMS.map((p) => (
+                <SelectItem key={p} value={p} disabled={p !== s.platform && !unused.includes(p)}>
+                  {PLATFORM_LABELS[p]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input
+            aria-label={`${PLATFORM_LABELS[s.platform]} link`}
+            placeholder="Link to your profile"
+            value={s.url}
+            inputMode="url"
+            maxLength={1000}
+            aria-invalid={s.url.trim() !== '' && !safeUrl(s.url)}
+            onChange={(e) =>
+              setSocials(
+                d.socials.map((x, n) => (n === i ? { ...x, url: e.target.value } : x)),
+                `s-${i}`,
+              )
+            }
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Remove ${PLATFORM_LABELS[s.platform]}`}
+            onClick={() => setSocials(d.socials.filter((_, n) => n !== i))}
+          >
+            <X />
+          </Button>
+        </div>
+      ))}
+      {d.socials.length < 10 && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => setSocials([...d.socials, { platform: unused[0], url: '' }])}
+        >
+          <Plus /> Add a link
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function DetailsPanel({ design, edit }: { design: Design; edit: Edit }) {
   const d = design.details
   const set = (key: DetailKey) => (value: string) => edit((x) => ({ ...x, details: { ...x.details, [key]: value } }), `d-${key}`)
-  const setSocials = (socials: typeof d.socials, key = '') => edit((x) => ({ ...x, details: { ...x.details, socials } }), key)
-  const unused = PLATFORMS.filter((p) => !d.socials.some((s) => s.platform === p))
 
   return (
     <Accordion type="multiple" defaultValue={['you', 'reach', 'social']}>
@@ -95,57 +154,7 @@ export function DetailsPanel({ design, edit }: { design: Design; edit: Edit }) {
         <AccordionTrigger>Social links</AccordionTrigger>
         <AccordionContent className="grid gap-3 px-0.5 pt-1 pb-6">
           <Hint>Two or three is plenty. Pick the ones you’d want a client to follow.</Hint>
-          {d.socials.map((s, i) => (
-            <div key={`${s.platform}-${i}`} className="flex gap-2">
-              <Select
-                value={s.platform}
-                onValueChange={(v) => setSocials(d.socials.map((x, n) => (n === i ? { ...x, platform: v as Platform } : x)))}
-              >
-                <SelectTrigger className="w-32 shrink-0" aria-label="Network">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PLATFORMS.map((p) => (
-                    <SelectItem key={p} value={p} disabled={p !== s.platform && !unused.includes(p)}>
-                      {PLATFORM_LABELS[p]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                aria-label={`${PLATFORM_LABELS[s.platform]} link`}
-                placeholder="Link to your profile"
-                value={s.url}
-                inputMode="url"
-                maxLength={1000}
-                aria-invalid={s.url.trim() !== '' && !safeUrl(s.url)}
-                onChange={(e) =>
-                  setSocials(
-                    d.socials.map((x, n) => (n === i ? { ...x, url: e.target.value } : x)),
-                    `s-${i}`,
-                  )
-                }
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Remove ${PLATFORM_LABELS[s.platform]}`}
-                onClick={() => setSocials(d.socials.filter((_, n) => n !== i))}
-              >
-                <X />
-              </Button>
-            </div>
-          ))}
-          {d.socials.length < 10 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="justify-self-start"
-              onClick={() => setSocials([...d.socials, { platform: unused[0], url: '' }])}
-            >
-              <Plus /> Add a link
-            </Button>
-          )}
+          <SocialLinks design={design} edit={edit} />
         </AccordionContent>
       </AccordionItem>
 

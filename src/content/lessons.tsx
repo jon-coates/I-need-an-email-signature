@@ -306,9 +306,9 @@ export const LESSONS: Lesson[] = [
   },
   {
     slug: 'what-to-include',
-    title: 'What to put in a signature, and what to leave out',
+    title: 'What should an email signature include?',
     short: 'What to include',
-    summary: 'The details people look for, Australian company numbers, and whether you need a disclaimer.',
+    summary: 'The details people look for, what to leave out, Australian company numbers and whether you need a disclaimer.',
     minutes: 3,
     gist: [
       'Name, what you do, where you do it, and one or two ways to reach you.',
@@ -383,8 +383,8 @@ export const LESSONS: Lesson[] = [
     body: () => (
       <>
         <p>
-          Set the builder’s tips to Show me the workings and you’ll get an HTML tab and an outline of every table. It looks like a web page
-          from 1999, for good reasons.
+          In the advanced editor, set the tips to Show me the workings and you’ll get an HTML tab and an outline of every table. It looks
+          like a web page from 1999, for good reasons.
         </p>
         <h2>The limits</h2>
         <Table

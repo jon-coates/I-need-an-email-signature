@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { TEMPLATES } from '@/lib/sig/templates'
 
 export const metadata: Metadata = {
-  title: 'Email signature templates',
+  title: 'Email signature templates and examples',
   description:
     'Free email signature templates that work in Gmail, Outlook and Apple Mail, with images off and in dark mode. Change any of them.',
   alternates: { canonical: '/templates' },
@@ -17,7 +17,7 @@ export default function Page() {
   return (
     <>
       <PageHead
-        title="Email signature templates"
+        title="Email signature templates and examples"
         lead="Pick the one that’s closest and change what you like. Your details carry over if you switch, so there’s no wrong choice."
       />
       <div className="wrap grid gap-5 md:grid-cols-2">
@@ -50,13 +50,13 @@ export default function Page() {
           <div className="grid gap-3">
             <h2 className="text-3xl font-semibold">Or build your own</h2>
             <p className="max-w-[40ch] leading-relaxed">
-              Start with any template and open the Layout tab. Add rows, columns and blocks, or take everything out and begin with one line
-              of text.
+              The advanced editor is for people who want to change the layout itself. Add rows, columns and blocks, or take everything out
+              and begin with one line of text.
             </p>
           </div>
           <Button asChild className="justify-self-start">
-            <Link href="/build">
-              Open the builder <ArrowRight />
+            <Link href="/build?mode=advanced">
+              Open the advanced editor <ArrowRight />
             </Link>
           </Button>
         </div>

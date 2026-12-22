@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { articleGraph, StructuredData } from '@/components/site/structured-data'
 import { Button } from '@/components/ui/button'
 import { getLesson, LESSONS } from '@/content/lessons'
 
@@ -28,6 +29,14 @@ export default async function Page({ params }: Props) {
   const next = LESSONS[(LESSONS.indexOf(lesson) + 1) % LESSONS.length]
   return (
     <article className="mx-auto w-full max-w-[46rem] px-5 pt-12 md:pt-16">
+      <StructuredData
+        graph={articleGraph({
+          title: lesson.title,
+          description: lesson.summary,
+          path: `/learn/${slug}`,
+          parent: { name: 'Learn', path: '/learn' },
+        })}
+      />
       <header className="grid gap-4">
         <p className="text-muted-foreground text-sm">
           <Link href="/learn" className="hover:text-foreground underline underline-offset-3">

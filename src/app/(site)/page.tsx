@@ -4,16 +4,17 @@ import {
   CircleAlert,
   CircleHelp,
   Code,
-  GraduationCap,
   Image as ImageIcon,
   LayoutPanelTop,
   Link2,
   Monitor,
+  SlidersHorizontal,
   Smartphone,
   Users,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { siteGraph, StructuredData } from '@/components/site/structured-data'
 import { CompareDemo, HeroDemo, TemplatePreview } from '@/components/site/demos'
 import { Button } from '@/components/ui/button'
 import { GUIDES } from '@/content/guides'
@@ -55,15 +56,42 @@ const Card = ({
   </div>
 )
 
+/** From Google’s “People also ask” for “what should my email signature include”. */
+const QUESTIONS: { q: string; a: string; link: [string, string] }[] = [
+  {
+    q: 'What should a good email signature include?',
+    a: 'Your name, your job title, your company and one or two ways to reach you. Write phone numbers with the country code, like +61. If you run a company, you may want your ABN or ACN on one short line. A photo or logo is optional.',
+    link: ['/learn/what-to-include', 'What to include, in more detail'],
+  },
+  {
+    q: 'What are the best practices for email signatures in 2026?',
+    a: 'Type your contact details as text, so they can be tapped, copied and read aloud. Keep images on a public web address and give each one a description. Make sure it fits a phone, and check it in dark mode and with images off. In Gmail, stay under 10,000 characters, including the code.',
+    link: ['/learn/dark-mode', 'How dark mode changes a signature'],
+  },
+  {
+    q: 'What are some good examples of email signatures?',
+    a: 'For most people, a name in bold, a job title and a phone number on three lines is enough. Add a photo if clients meet you in person, a logo if you’re writing for a company, or a button if you want people to book a time. Our templates cover each of these, and you can see them all filled in.',
+    link: ['/templates', 'See the examples'],
+  },
+  {
+    q: 'What should you not do in an email signature?',
+    a: 'Don’t make the whole signature one image. If images are blocked, your phone number goes with them. Avoid linking to pictures in Google Drive or Dropbox, which may not load for other people. Leave out quotes, long disclaimers and more than three social links.',
+    link: ['/learn/contact-details-in-images', 'Why your number shouldn’t be in a picture'],
+  },
+]
+
 export default function Home() {
   return (
     <>
+      <StructuredData graph={siteGraph()} />
       <section className="wrap grid items-center gap-10 pt-12 md:pt-16 lg:grid-cols-[1fr_1.12fr] lg:gap-14">
         <div className="grid gap-6">
-          <h1 className="text-[2.75rem] leading-[1.02] font-semibold sm:text-6xl">Make one that still looks good after you hit send</h1>
+          <h1 className="text-[2.75rem] leading-[1.02] font-semibold sm:text-[3.5rem]">
+            Make an email signature that still looks good after you hit send
+          </h1>
           <p className="text-muted-foreground max-w-[46ch] text-lg leading-relaxed md:text-xl">
-            Fill in your details, pick a design, then see your signature the way other people will, in Gmail, Outlook and Apple Mail. Try it
-            with images off, in dark mode and on a phone before you copy it.
+            Pick a template, fill in your details, then see your signature the way other people will, in Gmail, Outlook and Apple Mail. Try
+            it with images off, in dark mode and on a phone before you copy it.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg" className="h-12 px-6 text-base">
@@ -88,25 +116,24 @@ export default function Home() {
       </Section>
 
       <Section
-        title="It teaches you as you go, if you want it to"
-        lead="Every check has a one-line answer and a reason behind it. Read the reasons or don’t. The button to copy your signature is always in the same place."
+        title="Pick a template, add your details, copy"
+        lead="You’re only asked for what your template uses. Before you copy, it tells you if anything needs fixing."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Card
-            icon={GraduationCap}
-            title="Pick how much it explains"
+            icon={SlidersHorizontal}
+            title="More control when you want it"
             visual={
               <ul className="grid gap-2 text-sm">
                 {[
-                  ['Just the tool', 'Only speaks up when something’s wrong'],
-                  ['Explain as I go', 'Tips beside each field, and why they matter'],
-                  ['Show me the workings', 'The HTML, the table outlines and the reasons'],
+                  ['Simple', 'Three steps: template, details, copy'],
+                  ['Advanced', 'The layout, fonts, colours, HTML and every check'],
                 ].map(([a, b], i) => (
-                  <li key={a} className={`flex items-center gap-3 rounded-lg border p-3 ${i === 1 ? 'border-foreground' : ''}`}>
+                  <li key={a} className={`flex items-center gap-3 rounded-lg border p-3 ${i === 0 ? 'border-foreground' : ''}`}>
                     <span
-                      className={`grid size-4 shrink-0 place-items-center rounded-full border ${i === 1 ? 'border-foreground' : 'border-input'}`}
+                      className={`grid size-4 shrink-0 place-items-center rounded-full border ${i === 0 ? 'border-foreground' : 'border-input'}`}
                     >
-                      {i === 1 && <span className="bg-foreground size-2 rounded-full" />}
+                      {i === 0 && <span className="bg-foreground size-2 rounded-full" />}
                     </span>
                     <span>
                       <span className="block font-medium">{a}</span>
@@ -117,7 +144,7 @@ export default function Home() {
               </ul>
             }
           >
-            New to this, or been hand-coding email for years? The builder is the same. Only the amount of explanation changes.
+            The builder opens in Simple. If you’d like to change more, switch to Advanced. Your signature comes with you.
           </Card>
           <Card
             icon={Check}
@@ -187,7 +214,7 @@ export default function Home() {
               </div>
             }
           >
-            Every template is made of rows, columns and blocks. Drag them around, or click part of the preview to edit it.
+            In Advanced, every template is made of rows, columns and blocks. Drag them around, or click part of the preview to edit it.
           </Card>
         </div>
       </Section>
@@ -240,6 +267,21 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      <section className="wrap mt-24 grid gap-10 md:mt-32 lg:grid-cols-[1fr_1.8fr] lg:gap-16">
+        <h2 className="text-3xl leading-[1.1] font-semibold md:text-[2.75rem]">Common questions</h2>
+        <div className="divide-y border-y">
+          {QUESTIONS.map(({ q, a, link: [href, label] }) => (
+            <div key={q} className="grid gap-2.5 py-7">
+              <h3 className="text-xl font-semibold">{q}</h3>
+              <p className="text-muted-foreground leading-relaxed">{a}</p>
+              <Link href={href} className="justify-self-start text-[0.9375rem] font-medium underline underline-offset-4">
+                {label}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="wrap mt-24 grid gap-4 md:mt-32 md:grid-cols-2">
         <div className="bg-foreground text-background grid content-between gap-10 rounded-2xl p-8 md:p-10">

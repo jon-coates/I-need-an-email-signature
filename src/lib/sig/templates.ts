@@ -251,6 +251,23 @@ export function designFrom(templateId: string, details: Details = emptyDetails()
   }
 }
 
+/** Changes the template and keeps the details, along with a colour the person chose for themselves. */
+export function switchTemplate(d: Design, id: string): Design {
+  const next = designFrom(id, d.details)
+  const chosen = d.look.accent !== defaultLook(getTemplate(d.template).look).accent
+  return chosen ? { ...next, look: { ...next.look, accent: d.look.accent } } : next
+}
+
+/** Compares without ids, which are different every time, or key order, which validation changes. */
+const shape = (layout: Layout) =>
+  JSON.stringify(layout, (key, value) => {
+    if (key === 'id') return undefined
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+    return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+  })
+/** Whether the layout has been changed since the template was picked. */
+export const isCustom = (d: Design) => shape(d.layout) !== shape(getTemplate(d.template).layout())
+
 /** A made-up person, with Australian numbers reserved for fiction by the ACMA. */
 export const SAMPLE: Details = {
   ...emptyDetails(),

@@ -6,12 +6,13 @@ A free email signature builder. Pick a template, fill in your details, and see h
 
 ## What it does
 
-- **Templates and a layout editor.** Seven templates made of rows, columns and blocks. Drag the blocks around, or use the buttons.
+- **Three steps.** Pick one of seven templates, add your details, copy. It only asks for what the template uses.
+- **An advanced editor** for people who want it. Templates are made of rows, columns and blocks that you can drag around, or move with buttons.
 - **Previews.** Gmail on the web, iPhone and Android, new and classic Outlook, Apple Mail and iPhone Mail, one at a time or side by side.
 - **Checks.** Image links that won’t load for other people, contact details inside images, contrast in light and dark mode, phone width, Gmail’s 10,000 character limit and more. Many have a button that fixes them.
 - **Image helper.** Crops and resizes a photo or logo in the browser and explains where to put it online. Files are never uploaded.
 - **Links.** Every detail can be set from the address, so a spreadsheet can make a signature for each person in a team.
-- **Three levels of explanation**, from none to the HTML and table outlines.
+- **Three levels of explanation** in the advanced editor, from none to the HTML and table outlines.
 - **Optional accounts**, for saving signatures or just their layouts.
 
 ## Run it
@@ -82,4 +83,4 @@ The account tests need a database and are skipped without one.
 
 ## Licence
 
-[MIT](LICENSE). The social icons are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. Support data is from Can I email. This project isn’t affiliated with any of the mail apps or social networks it mentions.
+[MIT](LICENSE). The social icons are from [Font Awesome Free](https://fontawesome.com/license/free) under CC BY 4.0, and the logos belong to their owners. The sample photo is by [Christina @ wocintechchat.com](https://unsplash.com/photos/kXmKqYOGA4Y) under the [Unsplash licence](https://unsplash.com/license), so the MIT licence doesn’t cover it. Support data is from Can I email. This project isn’t affiliated with any of the mail apps or social networks it mentions.

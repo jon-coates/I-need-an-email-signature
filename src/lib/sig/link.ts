@@ -13,7 +13,7 @@ import {
   type Layout,
   type Platform,
 } from './model'
-import { designFrom, getTemplate, TEMPLATES } from './templates'
+import { designFrom, getTemplate, isCustom, TEMPLATES } from './templates'
 
 /**
  * A signature as a link. Details are readable parameters, so a link can be
@@ -27,9 +27,6 @@ import { designFrom, getTemplate, TEMPLATES } from './templates'
 
 const LOOK_KEYS = ['accent', 'ink', 'muted', 'font', 'icons', 'size', 'iconSize'] as const
 const imageParams = (slot: string) => [slot, `${slot}Alt`, `${slot}Link`] as const
-
-/** Layouts compare without ids, which are different every time. */
-const shape = (layout: Layout) => JSON.stringify(layout, (key, value) => (key === 'id' ? undefined : value))
 
 const toBase64Url = (bytes: Uint8Array) => {
   let s = ''
@@ -71,7 +68,7 @@ export function toParams(design: Design): URLSearchParams {
   for (const s of details.socials) if (s.url) p.append(s.platform, s.url)
   const base = designFrom(design.template)
   for (const key of LOOK_KEYS) if (look[key] !== base.look[key]) p.set(key, String(look[key]))
-  if (shape(design.layout) !== shape(base.layout)) p.set('layout', packLayout(design.layout))
+  if (isCustom(design)) p.set('layout', packLayout(design.layout))
   return p
 }
 

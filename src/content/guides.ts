@@ -50,7 +50,7 @@ export const GUIDES: Guide[] = [
       {
         problem: '“The signature is too long”',
         answer:
-          'Gmail allows 10,000 characters, and that counts the code. Shorten your small print or remove a block. The checks in the builder show you when you’re over.',
+          'Gmail allows 10,000 characters, and that counts the code. Shorten your small print or remove a block. The builder tells you when you’re over.',
       },
       {
         problem: 'It lost its formatting',

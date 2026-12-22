@@ -44,6 +44,19 @@ export const FIRST_VIEW: View = {
 
 const TOGGLE = 'bg-background data-[state=on]:bg-canary-soft data-[state=on]:border-foreground data-[state=on]:text-foreground'
 
+const EVERY: { id: View['client']; name: string; where: 'desktop' | 'phone' | 'all' }[] = [
+  { id: 'all', name: 'Compare all', where: 'all' },
+  ...CLIENTS,
+]
+/** Apple Mail and Gmail on iPhone both recolour in dark mode, so the switch always shows something. */
+const SIMPLE: typeof EVERY = [
+  { id: 'apple-mail', name: 'On a computer', where: 'desktop' },
+  { id: 'gmail-iphone', name: 'On a phone', where: 'phone' },
+  { id: 'all', name: 'In every app', where: 'all' },
+]
+
+export const SIMPLE_VIEW: View = { ...FIRST_VIEW, client: 'apple-mail' }
+
 interface Props {
   /** With placeholders and click targets. */
   previewHtml: string
@@ -53,6 +66,8 @@ interface Props {
   reading: ReadingItem[]
   sender: string
   ghosts: boolean
+  /** Fewer apps to choose from, and only the preview. */
+  simple: boolean
   selected: string | null
   onPick: (id: string) => void
   view: View
@@ -69,41 +84,36 @@ export function Stage(p: Props) {
 
   return (
     <Tabs defaultValue="preview" className="gap-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <TabsList aria-label="View">
-          <TabsTrigger value="preview">
-            <Mail /> Preview
-          </TabsTrigger>
-          <TabsTrigger value="text">
-            <AlignLeft /> Text only
-          </TabsTrigger>
-          <TabsTrigger value="reader">
-            <Volume2 /> <span className="hidden sm:inline">Screen reader</span>
-            <span className="sm:hidden">Read out</span>
-          </TabsTrigger>
-          {level === 'deep' && (
-            <TabsTrigger value="code">
-              <Code /> HTML
+      {!p.simple && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <TabsList aria-label="View">
+            <TabsTrigger value="preview">
+              <Mail /> Preview
             </TabsTrigger>
-          )}
-        </TabsList>
-      </div>
+            <TabsTrigger value="text">
+              <AlignLeft /> Text only
+            </TabsTrigger>
+            <TabsTrigger value="reader">
+              <Volume2 /> <span className="hidden sm:inline">Screen reader</span>
+              <span className="sm:hidden">Read out</span>
+            </TabsTrigger>
+            {level === 'deep' && (
+              <TabsTrigger value="code">
+                <Code /> HTML
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </div>
+      )}
 
       <TabsContent value="preview" className="grid gap-5">
-        <div className="grid gap-3">
+        <div className={cn('grid gap-3', p.simple && 'justify-items-center')}>
           <div
             className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] md:flex-wrap"
             role="radiogroup"
             aria-label="Mail app"
           >
-            {[
-              {
-                id: 'all' as const,
-                name: 'Compare all',
-                where: 'all' as const,
-              },
-              ...CLIENTS,
-            ].map((c) => {
+            {(p.simple ? SIMPLE : EVERY).map((c) => {
               const Icon = c.where === 'all' ? LayoutGrid : c.where === 'phone' ? Smartphone : Monitor
               const on = view.client === c.id
               return (
@@ -136,9 +146,11 @@ export function Stage(p: Props) {
             <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.scenario.dark} onPressedChange={(dark) => scene({ dark })}>
               <Moon /> Dark mode
             </Toggle>
-            <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.reply} onPressedChange={(reply) => set({ reply })}>
-              <Reply /> In a reply
-            </Toggle>
+            {!p.simple && (
+              <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.reply} onPressedChange={(reply) => set({ reply })}>
+                <Reply /> In a reply
+              </Toggle>
+            )}
             {level === 'deep' && (
               <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.xray} onPressedChange={(x) => set({ xray: x })}>
                 <ScanLine /> Table outlines
@@ -161,7 +173,7 @@ export function Stage(p: Props) {
                 onPick={p.onPick}
               />
             </div>
-            {level !== 'quiet' && (
+            {!p.simple && level !== 'quiet' && (
               <p className="text-muted-foreground mx-auto max-w-[56ch] text-center text-sm">
                 {view.scenario.dark ? client.darkNote : client.note}
               </p>

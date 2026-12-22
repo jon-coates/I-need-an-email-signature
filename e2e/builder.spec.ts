@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const open = async (page: Page, path = '/build') => {
+  await page.addInitScript(() => localStorage.setItem('kr:mode', 'advanced'))
   await page.goto(path)
   await expect(page.locator('[data-ready=true]')).toBeVisible()
 }
@@ -74,6 +75,7 @@ test('a hostile link can’t run code or add its own markup', async ({ page }) =
   )
   await expect(mail(page).getByText('onerror=alert(1)').first()).toBeVisible()
   await page.getByRole('button', { name: 'Copy signature' }).click()
+  await expect(page.getByRole('heading', { name: 'Signature copied' })).toBeVisible()
   const { html } = await clipboard(page)
   expect(html).not.toMatch(/<script|<img[^>]+onerror|href="javascript|src="javascript/i)
   expect(dialogs).toEqual([])

@@ -14,5 +14,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/privacy',
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...LESSONS.map((l) => `/learn/${l.slug}`),
-  ].map((path) => ({ url: `${SITE.url}${path}` }))
+  ].map((path) => ({ url: `${SITE.url}${path}`, lastModified: SITE.written }))
 }

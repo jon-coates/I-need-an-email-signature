@@ -2,6 +2,7 @@
 
 import { cn } from 'cn'
 import {
+  ArrowRight,
   Bookmark,
   Check,
   ChevronDown,
@@ -18,6 +19,8 @@ import {
   Redo2,
   RotateCcw,
   Share2,
+  SlidersHorizontal,
+  Sparkles,
   Undo2,
   User,
   Users,
@@ -46,7 +49,7 @@ import { assessImageUrl, probeImage, type Probe } from '@/lib/sig/image-url'
 import { forTeam, readLocation, toLink, toParams } from '@/lib/sig/link'
 import { DETAIL_KEYS, IMAGE_SLOTS, parseDesign, type Block, type Design, type Details, type ImageSlot } from '@/lib/sig/model'
 import { readingOrder, renderHtml, renderText } from '@/lib/sig/render'
-import { usesSlot } from '@/lib/sig/edit'
+import { keysOf, usesSlot } from '@/lib/sig/edit'
 import { designFrom, SAMPLE } from '@/lib/sig/templates'
 import { SITE } from '@/lib/site'
 import { ChecksPanel, summary } from './checks-panel'
@@ -57,12 +60,14 @@ import { copySignature, InstallDialog, type Copied } from './install-dialog'
 import { LayoutPanel } from './layout-panel'
 import { LookPanel } from './look-panel'
 import { api, SaveDialog, type Saved } from './save-dialog'
-import { FIRST_VIEW, Stage, type View } from './stage'
+import { SimplePanel, type Step } from './simple-panel'
+import { FIRST_VIEW, SIMPLE_VIEW, Stage, type View } from './stage'
 import { TIP_LEVELS, TipsContext, type TipLevel } from './tips'
 import { useDesign } from './use-design'
 
 const DRAFT = 'kr:draft'
 const TIPS = 'kr:tips'
+const MODE = 'kr:mode'
 
 const store = {
   get(key: string): string | null {
@@ -95,9 +100,11 @@ interface Props {
 export function Builder({ accounts, ways, signedIn }: Props) {
   const { design, edit, load, undo, redo, canUndo, canRedo } = useDesign(useMemo(() => designFrom('side-by-side'), []))
   const [ready, setReady] = useState(false)
+  const [advanced, setAdvanced] = useState(false)
+  const [step, setStep] = useState<Step>(0)
   const [tab, setTab] = useState<Target>('details')
   const [selected, setSelected] = useState<string | null>(null)
-  const [view, setView] = useState<View>(FIRST_VIEW)
+  const [view, setView] = useState<View>(SIMPLE_VIEW)
   const [tips, setTips] = useState<TipLevel>('helpful')
   const [probes, setProbes] = useState<Record<string, Probe>>({})
   const [helper, setHelper] = useState<ImageSlot | null>(null)
@@ -119,6 +126,12 @@ export function Builder({ accounts, ways, signedIn }: Props) {
     if (TIP_LEVELS.some((t) => t.id === level)) setTips(level as TipLevel)
 
     const params = new URLSearchParams(location.search)
+    const mode = params.get('mode') ?? store.get(MODE)
+    if (mode === 'advanced') {
+      setAdvanced(true)
+      setView(FIRST_VIEW)
+      store.set(MODE, mode)
+    }
     const savedId = params.get('saved')
     const linked = readLocation(location)
     let draft: Design | null = null
@@ -127,6 +140,8 @@ export function Builder({ accounts, ways, signedIn }: Props) {
     } catch {
       draft = null
     }
+    // Someone who has already picked a design carries on from their details.
+    if (savedId || linked || (draft && !isEmpty(draft.details))) setStep(1)
     const start = async () => {
       if (savedId && accounts) {
         try {
@@ -224,7 +239,9 @@ export function Builder({ accounts, ways, signedIn }: Props) {
   const site = SITE.url.startsWith('http://localhost') ? origin : SITE.url
   const exportHtml = useMemo(() => renderHtml(sized, { origin: site }), [sized, site])
   // Previews load icons from wherever this page is running.
-  const previewHtml = useMemo(() => renderHtml(sized, { ghosts: GHOSTS, editable: true }), [sized])
+  // The last step shows exactly what will be copied.
+  const placeholders = advanced || step < 2 || !exportHtml
+  const previewHtml = useMemo(() => renderHtml(sized, { ghosts: placeholders ? GHOSTS : undefined, editable: true }), [sized, placeholders])
   const text = useMemo(() => renderText(sized), [sized])
   const checks = useMemo(() => runChecks(sized, exportHtml, slotProbes, new URL(site).host), [sized, exportHtml, slotProbes, site])
   const toFix = checks.filter((c) => c.level === 'fix').length
@@ -235,6 +252,7 @@ export function Builder({ accounts, ways, signedIn }: Props) {
       if (!exportHtml) {
         toast.error('Add your details first. Placeholders aren’t copied.')
         setTab('details')
+        setStep(1)
         setMobile('edit')
         return
       }
@@ -292,7 +310,29 @@ export function Builder({ accounts, ways, signedIn }: Props) {
 
   const go = (target: Target) => {
     setTab(target)
+    setStep(target === 'details' || target === 'images' ? 1 : 0)
     setMobile('edit')
+  }
+  const blocks = design.layout.flatMap((r) => r.cols.flatMap((c) => c.blocks))
+  const pickSimple = (id: string) => {
+    const block = blocks.find((b) => b.id === id)
+    if (!block) return
+    const name = block.type === 'image' ? block.slot : block.type === 'social' ? 'social' : keysOf(block)[0]
+    setStep(1)
+    setMobile('edit')
+    // After the step has drawn.
+    setTimeout(() => {
+      const field = document.querySelector(`[data-field="${name}"]`)
+      field?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      field?.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true })
+    }, 60)
+  }
+  const switchMode = () => {
+    setAdvanced(!advanced)
+    store.set(MODE, advanced ? 'simple' : 'advanced')
+    setView(advanced ? SIMPLE_VIEW : FIRST_VIEW)
+    setMobile('edit')
+    if (advanced) setStep(1)
   }
   const pick = useCallback((id: string) => {
     setSelected(id)
@@ -310,15 +350,13 @@ export function Builder({ accounts, ways, signedIn }: Props) {
     document.getElementById('stage')?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const helperBlock = design.layout
-    .flatMap((r) => r.cols.flatMap((c) => c.blocks))
-    .find((b): b is Extract<Block, { type: 'image' }> => b.type === 'image' && b.slot === helper)
+  const helperBlock = blocks.find((b): b is Extract<Block, { type: 'image' }> => b.type === 'image' && b.slot === helper)
   const level = TIP_LEVELS.find((t) => t.id === tips)!
 
   const checksPanel = <ChecksPanel checks={checks} edit={edit} onGo={go} onDark={showDark} />
 
   return (
-    <TipsContext value={tips}>
+    <TipsContext value={advanced ? tips : 'helpful'}>
       <div className="flex h-dvh flex-col" data-ready={ready}>
         <h1 className="sr-only">Email signature builder</h1>
         <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3 md:gap-2 md:px-4">
@@ -340,32 +378,37 @@ export function Builder({ accounts, ways, signedIn }: Props) {
           <Button variant="ghost" size="icon" aria-label="Redo" disabled={!canRedo} onClick={redo} className="max-sm:hidden">
             <Redo2 />
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={`Tips: ${level.label}`}>
-                <GraduationCap /> <span className="max-lg:hidden">{level.label}</span> <ChevronDown className="max-lg:hidden" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel>How much should we explain?</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={tips}
-                onValueChange={(v) => {
-                  setTips(v as TipLevel)
-                  store.set(TIPS, v)
-                }}
-              >
-                {TIP_LEVELS.map((t) => (
-                  <DropdownMenuRadioItem key={t.id} value={t.id} className="items-start">
-                    <span>
-                      <span className="block font-medium">{t.label}</span>
-                      <span className="text-muted-foreground block text-xs leading-snug">{t.blurb}</span>
-                    </span>
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {advanced && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" aria-label={`Tips: ${level.label}`}>
+                  <GraduationCap /> <span className="max-lg:hidden">{level.label}</span> <ChevronDown className="max-lg:hidden" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72">
+                <DropdownMenuLabel>How much should we explain?</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={tips}
+                  onValueChange={(v) => {
+                    setTips(v as TipLevel)
+                    store.set(TIPS, v)
+                  }}
+                >
+                  {TIP_LEVELS.map((t) => (
+                    <DropdownMenuRadioItem key={t.id} value={t.id} className="items-start">
+                      <span>
+                        <span className="block font-medium">{t.label}</span>
+                        <span className="text-muted-foreground block text-xs leading-snug">{t.blurb}</span>
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          <Button variant="ghost" size="sm" onClick={switchMode} className="max-sm:hidden">
+            {advanced ? <Sparkles /> : <SlidersHorizontal />} {advanced ? 'Simple' : 'Advanced'}
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" aria-label="Share and more">
@@ -405,11 +448,16 @@ export function Builder({ accounts, ways, signedIn }: Props) {
                 onSelect={() => {
                   setSaved(null)
                   setSelected(null)
+                  setStep(0)
+                  setMobile('edit')
                   edit(() => designFrom('side-by-side'))
                   toast.info('Started again. Undo brings the last one back.')
                 }}
               >
                 <RotateCcw /> Start again
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={switchMode} className="sm:hidden">
+                {advanced ? <Sparkles /> : <SlidersHorizontal />} {advanced ? 'Simple editor' : 'Advanced editor'}
               </DropdownMenuItem>
               {accounts && (
                 <DropdownMenuItem asChild>
@@ -426,48 +474,76 @@ export function Builder({ accounts, ways, signedIn }: Props) {
               <span className="max-sm:sr-only">{saving ? 'Saving…' : saved && !unsaved ? 'Saved' : 'Save'}</span>
             </Button>
           )}
-          <Button size="sm" onClick={() => copy('designed')}>
-            <Copy /> Copy<span className="max-sm:hidden"> signature</span>
-          </Button>
+          {advanced && (
+            <Button size="sm" onClick={() => copy('designed')}>
+              <Copy /> Copy<span className="max-sm:hidden"> signature</span>
+            </Button>
+          )}
         </header>
 
-        <div className="grid min-h-0 flex-1 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)_320px]">
-          <Tabs
-            value={tab}
-            onValueChange={(v) => setTab(v as Target)}
-            className={cn('min-h-0 gap-0 md:border-r', mobile === 'preview' && 'max-md:hidden')}
-          >
-            <div className="shrink-0 border-b p-3">
-              <TabsList className="w-full" aria-label="Edit">
-                {(
-                  [
-                    ['details', 'Details', User],
-                    ['images', 'Images', ImageIcon],
-                    ['look', 'Design', Palette],
-                    ['layout', 'Layout', LayoutPanelTop],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <TabsTrigger key={id} value={id} className="px-1.5 text-[0.8125rem]">
-                    <Icon className="size-3.5" /> {label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+        <div
+          className={cn(
+            'grid min-h-0 flex-1',
+            advanced
+              ? 'md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)_320px]'
+              : 'md:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]',
+          )}
+        >
+          {!advanced && (
+            <div className={cn('flex min-h-0 flex-col md:border-r', mobile === 'preview' && 'max-md:hidden')}>
+              <SimplePanel
+                design={design}
+                edit={edit}
+                step={step}
+                setStep={setStep}
+                probes={slotProbes}
+                checks={checks}
+                ready={exportHtml !== ''}
+                onHelp={setHelper}
+                onCopy={() => copy('designed')}
+                onGo={go}
+                onDark={showDark}
+              />
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 max-md:pb-28">
-              <TabsContent value="details">
-                <DetailsPanel design={design} edit={edit} />
-              </TabsContent>
-              <TabsContent value="images">
-                <ImagesPanel design={design} edit={edit} probes={slotProbes} onHelp={setHelper} />
-              </TabsContent>
-              <TabsContent value="look">
-                <LookPanel design={design} edit={edit} />
-              </TabsContent>
-              <TabsContent value="layout">
-                <LayoutPanel design={design} edit={edit} selected={selected} onSelect={setSelected} />
-              </TabsContent>
-            </div>
-          </Tabs>
+          )}
+          {advanced && (
+            <Tabs
+              value={tab}
+              onValueChange={(v) => setTab(v as Target)}
+              className={cn('min-h-0 gap-0 md:border-r', mobile === 'preview' && 'max-md:hidden')}
+            >
+              <div className="shrink-0 border-b p-3">
+                <TabsList className="w-full" aria-label="Edit">
+                  {(
+                    [
+                      ['details', 'Details', User],
+                      ['images', 'Images', ImageIcon],
+                      ['look', 'Design', Palette],
+                      ['layout', 'Layout', LayoutPanelTop],
+                    ] as const
+                  ).map(([id, label, Icon]) => (
+                    <TabsTrigger key={id} value={id} className="px-1.5 text-[0.8125rem]">
+                      <Icon className="size-3.5" /> {label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-4 max-md:pb-28">
+                <TabsContent value="details">
+                  <DetailsPanel design={design} edit={edit} />
+                </TabsContent>
+                <TabsContent value="images">
+                  <ImagesPanel design={design} edit={edit} probes={slotProbes} onHelp={setHelper} />
+                </TabsContent>
+                <TabsContent value="look">
+                  <LookPanel design={design} edit={edit} />
+                </TabsContent>
+                <TabsContent value="layout">
+                  <LayoutPanel design={design} edit={edit} selected={selected} onSelect={setSelected} />
+                </TabsContent>
+              </div>
+            </Tabs>
+          )}
 
           <main id="stage" className={cn('bg-muted min-h-0 overflow-y-auto p-4 md:p-6 max-md:pb-28', mobile === 'edit' && 'max-md:hidden')}>
             <Stage
@@ -477,21 +553,31 @@ export function Builder({ accounts, ways, signedIn }: Props) {
               reading={readingOrder(sized)}
               sender={design.details.name || GHOSTS.name}
               ghosts={ghosts}
-              selected={tab === 'layout' ? selected : null}
-              onPick={pick}
+              simple={!advanced}
+              selected={advanced && tab === 'layout' ? selected : null}
+              onPick={advanced ? pick : pickSimple}
               view={view}
               setView={setView}
             />
-            <div className="bg-background mt-8 rounded-xl border p-4 xl:hidden">{checksPanel}</div>
+            {advanced && <div className="bg-background mt-8 rounded-xl border p-4 xl:hidden">{checksPanel}</div>}
           </main>
-          <aside className="min-h-0 overflow-y-auto border-l p-4 max-xl:hidden">{checksPanel}</aside>
+          {advanced && <aside className="min-h-0 overflow-y-auto border-l p-4 max-xl:hidden">{checksPanel}</aside>}
         </div>
 
-        <div className="bg-background/95 fixed inset-x-0 bottom-0 z-20 border-t p-3 backdrop-blur md:hidden">
-          <Button variant="secondary" className="w-full" onClick={() => setMobile(mobile === 'edit' ? 'preview' : 'edit')}>
+        <div className="bg-background/95 fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t p-3 backdrop-blur md:hidden">
+          <Button
+            variant="secondary"
+            className={advanced || mobile === 'preview' || step === 2 ? 'flex-1' : ''}
+            onClick={() => setMobile(mobile === 'edit' ? 'preview' : 'edit')}
+          >
             {mobile === 'edit' ? <Eye /> : <PencilLine />}
-            {mobile === 'edit' ? `Preview (${summary(checks).toLowerCase()})` : 'Back to editing'}
+            {mobile === 'preview' ? 'Back to editing' : advanced ? `Preview (${summary(checks).toLowerCase()})` : 'Preview'}
           </Button>
+          {!advanced && mobile === 'edit' && step < 2 && (
+            <Button className="flex-1" onClick={() => setStep((step + 1) as Step)}>
+              Next <ArrowRight />
+            </Button>
+          )}
         </div>
       </div>
 

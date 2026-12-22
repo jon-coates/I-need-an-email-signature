@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Hint } from './tips'
 
 interface Props {
+  /** Lets the preview find the field for what was clicked. */
+  name?: string
   label: string
   value: string
   onChange: (value: string) => void
@@ -20,7 +22,7 @@ interface Props {
   maxLength?: number
 }
 
-export function Field({ label, value, onChange, hint, error, long, ...rest }: Props) {
+export function Field({ name, label, value, onChange, hint, error, long, ...rest }: Props) {
   const id = useId()
   const shared = {
     id,
@@ -30,7 +32,7 @@ export function Field({ label, value, onChange, hint, error, long, ...rest }: Pr
     'aria-describedby': error ? `${id}-e` : hint ? `${id}-h` : undefined,
   }
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-1.5" data-field={name}>
       <Label htmlFor={id}>{label}</Label>
       {long ? <Textarea {...shared} rows={3} placeholder={rest.placeholder} maxLength={rest.maxLength} /> : <Input {...shared} {...rest} />}
       {error && (

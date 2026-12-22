@@ -2,23 +2,25 @@ import { ArrowUpRight, Lightbulb } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { articleGraph, StructuredData } from '@/components/site/structured-data'
 import { Button } from '@/components/ui/button'
-import { getGuide, GUIDES } from '@/content/guides'
+import { getGuide, GUIDES, type Guide } from '@/content/guides'
 
 type Props = { params: Promise<{ slug: string }> }
 
 export const dynamicParams = false
 export const generateStaticParams = () => GUIDES.map(({ slug }) => ({ slug }))
 
-const titleOf = (app: string) => `How to add a signature in ${app}`
+const titleOf = (app: string) => `How to add an email signature in ${app.endsWith(' app') ? 'the ' : ''}${app}`
+const describe = (g: Guide) => `${g.intro} ${g.steps.length} steps, plus what to do if it goes wrong.`
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getGuide((await params).slug)
   return g
     ? {
-        title: `${titleOf(g.app)} (${g.where.replace(/^(On|For) /, '')})`,
-        description: g.intro,
+        // The site’s name would repeat “email signature”.
+        title: { absolute: titleOf(g.app) },
+        description: describe(g),
         alternates: { canonical: `/guides/${g.slug}` },
       }
     : {}
@@ -29,6 +31,14 @@ export default async function Page({ params }: Props) {
   if (!g) notFound()
   return (
     <div className="wrap grid gap-12 pt-12 md:pt-16 lg:grid-cols-[220px_minmax(0,42rem)] lg:gap-20">
+      <StructuredData
+        graph={articleGraph({
+          title: titleOf(g.app),
+          description: describe(g),
+          path: `/guides/${g.slug}`,
+          parent: { name: 'Setup guides', path: '/guides' },
+        })}
+      />
       <nav aria-label="Setup guides" className="max-lg:hidden">
         <ul className="sticky top-24 grid gap-0.5">
           {GUIDES.map((x) => (
@@ -60,8 +70,8 @@ export default async function Page({ params }: Props) {
         <div className="bg-canary-soft flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
           <p className="max-w-[34ch] text-[0.9375rem] leading-snug">
             {g.use === 'designed'
-              ? 'You’ll need your signature on the clipboard. Click Copy signature in the builder.'
-              : 'This app uses text signatures. Choose Copy as text in the builder.'}
+              ? 'You’ll need your signature on the clipboard. Copy it from the last step of the builder.'
+              : 'This app uses text signatures. In the builder, open Share and choose Copy as text.'}
           </p>
           <Button asChild>
             <Link href="/build">Open the builder</Link>
@@ -89,14 +99,14 @@ export default async function Page({ params }: Props) {
 
         <section>
           <h2 className="mb-2 text-2xl font-semibold">If it goes wrong</h2>
-          <Accordion type="multiple">
+          <dl className="divide-y">
             {g.trouble.map((t) => (
-              <AccordionItem key={t.problem} value={t.problem}>
-                <AccordionTrigger className="text-base">{t.problem}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base leading-relaxed">{t.answer}</AccordionContent>
-              </AccordionItem>
+              <div key={t.problem} className="grid gap-1.5 py-5">
+                <dt className="font-semibold">{t.problem}</dt>
+                <dd className="text-muted-foreground leading-relaxed">{t.answer}</dd>
+              </div>
             ))}
-          </Accordion>
+          </dl>
         </section>
 
         <footer className="text-muted-foreground grid gap-2 border-t pt-6 text-sm leading-relaxed">

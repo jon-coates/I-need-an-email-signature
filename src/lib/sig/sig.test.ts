@@ -1,18 +1,47 @@
 import { describe, expect, it } from 'vitest'
 import { runChecks } from './checks'
 import { CLIENTS, darken, getClient, simulate } from './clients'
-import { applyDrop, findBlock, moveBlock, removeColumn, row } from './edit'
+import { applyDrop, findBlock, moveBlock, needs, removeColumn, removeSlot, row } from './edit'
 import { assessImageUrl, isDarkOnClear } from './image-url'
 import { forTeam, fromParams, packLayout, readLocation, teamLinks, toLink, toParams, unpackLayout } from './link'
 import { emptyDetails, parseDesign, safeUrl, type Design } from './model'
 import { readingOrder, renderHtml, renderText, resolveText, telHref } from './render'
-import { designFrom, SAMPLE, TEMPLATES } from './templates'
+import { designFrom, isCustom, SAMPLE, switchTemplate, TEMPLATES } from './templates'
 
 const strip = (d: Design) => JSON.parse(JSON.stringify(d, (k, v) => (k === 'id' ? undefined : v)))
 const via = (d: Design) => {
   const url = new URL(toLink(d, 'https://x.test'))
   return readLocation(url)!
 }
+
+describe('simple editing', () => {
+  it('knows a layout is unchanged after validation reorders its keys', () => {
+    for (const t of TEMPLATES) {
+      const d = parseDesign(JSON.parse(JSON.stringify(designFrom(t.id, SAMPLE))))!
+      expect(isCustom(d)).toBe(false)
+      expect(toParams(d).has('layout')).toBe(false)
+    }
+  })
+  it('takes an image out with its column, and the line beside it', () => {
+    const layout = removeSlot(designFrom('side-by-side').layout, 'photo')
+    expect(layout[0].cols).toHaveLength(1)
+    expect(layout[0].cols[0].rule).toBe(false)
+    expect(isCustom({ ...designFrom('side-by-side'), layout })).toBe(true)
+  })
+  it('asks only for what the template shows', () => {
+    const { keys, socials } = needs(designFrom('one-line'))
+    expect([...keys].sort()).toEqual(['company', 'mobile', 'name', 'role', 'website'])
+    expect(socials).toBe(false)
+    expect(needs(designFrom('book-me')).keys.has('booking')).toBe(true)
+  })
+  it('keeps a chosen colour when the template changes, and not a default one', () => {
+    const plain = designFrom('plain', SAMPLE)
+    expect(switchTemplate(plain, 'studio').look.accent).toBe(designFrom('studio').look.accent)
+    const pink = { ...plain, look: { ...plain.look, accent: '#a3195b' } }
+    expect(switchTemplate(pink, 'studio').look.accent).toBe('#a3195b')
+    expect(switchTemplate(pink, 'studio').details).toBe(pink.details)
+  })
+})
 
 describe('render', () => {
   it.each(TEMPLATES.map((t) => t.id))('%s fits Gmail and uses only inline styles', (id) => {

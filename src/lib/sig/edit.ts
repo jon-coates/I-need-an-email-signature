@@ -1,4 +1,4 @@
-import { newId, type Block, type Column, type Design, type Layout, type Row } from './model'
+import { DETAIL_KEYS, newId, type Block, type Column, type Design, type DetailKey, type ImageSlot, type Layout, type Row } from './model'
 
 /** Layout edits. Each takes a layout and returns a new one. */
 
@@ -144,3 +144,31 @@ export function insertBlock(layout: Layout, block: Block, afterId: string | null
 
 export const usesSlot = (design: Design, slot: 'photo' | 'logo' | 'banner') =>
   design.layout.some((r) => r.cols.some((c) => c.blocks.some((b) => b.type === 'image' && b.slot === slot)))
+
+/** Which details a block shows, in order. */
+export function keysOf(b: Block): DetailKey[] {
+  if (b.type === 'contact') return b.items
+  if (b.type === 'button') return b.link ? [] : ['booking']
+  if (b.type !== 'text') return []
+  return [...b.text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as DetailKey).filter((k) => DETAIL_KEYS.includes(k))
+}
+
+/** What a layout needs from the person, so the simple editor asks for nothing else. */
+export function needs(design: Design) {
+  const blocks = design.layout.flatMap((r) => r.cols.flatMap((c) => c.blocks))
+  return { keys: new Set(blocks.flatMap(keysOf)), socials: blocks.some((b) => b.type === 'social') }
+}
+
+/** Takes an image out, and the empty column it leaves behind. */
+export function removeSlot(layout: Layout, slot: ImageSlot): Layout {
+  const isSlot = (b: Block) => b.type === 'image' && b.slot === slot
+  return layout
+    .map((r) => {
+      const cols = r.cols
+        .filter((c) => c.blocks.length === 0 || !c.blocks.every(isSlot))
+        .map((c) => ({ ...c, blocks: c.blocks.filter((b) => !isSlot(b)) }))
+      // A dividing line needs something on its other side.
+      return { ...r, cols: cols.map((c, i) => (i === 0 && c.rule ? { ...c, rule: false } : c)) }
+    })
+    .filter((r) => r.cols.length > 0)
+}

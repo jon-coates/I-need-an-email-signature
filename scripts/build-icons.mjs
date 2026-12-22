@@ -61,18 +61,9 @@ for (const style of ['brand', 'dark', 'grey']) {
 const samples = path.join(root, 'samples')
 await mkdir(samples, { recursive: true })
 
-const photo = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-<defs><clipPath id="c"><circle cx="96" cy="96" r="96"/></clipPath></defs><g clip-path="url(#c)">
-<rect width="192" height="192" fill="#ffd34d"/><circle cx="150" cy="44" r="40" fill="#ffe38c"/>
-<path d="M50 84c-6-40 18-62 48-62 32 0 54 24 48 64 8 18 4 40-6 52H56C44 124 42 102 50 84Z" fill="#2b1a17"/>
-<path d="M22 200c4-36 30-50 58-52h34c28 2 52 18 56 52Z" fill="#1f3fbf"/>
-<path d="M78 118h40v28c0 12-9 20-20 20s-20-8-20-20Z" fill="#7a4532"/>
-<path d="M62 84c0-26 14-40 36-40s36 14 36 40c0 30-16 50-36 50S62 114 62 84Z" fill="#8f5440"/>
-<path d="M62 86c-2-30 14-46 38-46 22 0 38 14 34 46-6-16-14-24-26-28-10 8-30 12-46 28Z" fill="#2b1a17"/>
-<circle cx="84" cy="90" r="3.6" fill="#1d1110"/><circle cx="113" cy="90" r="3.6" fill="#1d1110"/>
-<path d="M85 110c8 8 20 8 27 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-<path d="M76 80c4-4 10-4 14-1M106 79c4-3 10-3 14 1" fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"/>
-</g></svg>`
+// Photo by Christina @ wocintechchat.com on Unsplash: https://unsplash.com/photos/kXmKqYOGA4Y
+const portrait = path.join(import.meta.dirname, 'assets', 'portrait.jpg')
+const circle = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><circle cx="96" cy="96" r="96"/></svg>')
 
 const petals = Array.from(
   { length: 9 },
@@ -95,7 +86,11 @@ const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="33
 
 await Promise.all([
   png(picture).resize(1200, 330).png({ palette: true }).toFile(path.join(samples, 'picture.png')),
-  png(photo).resize(192, 192).png({ palette: true }).toFile(path.join(samples, 'photo.png')),
+  sharp(portrait)
+    .resize(192, 192)
+    .composite([{ input: circle, blend: 'dest-in' }])
+    .png({ palette: true, colours: 256, dither: 1, compressionLevel: 9 })
+    .toFile(path.join(samples, 'photo.png')),
   png(logo).resize(480, 144).png({ palette: true }).toFile(path.join(samples, 'logo.png')),
   png(banner).resize(1000, 250).png({ palette: true }).toFile(path.join(samples, 'banner.png')),
 ])

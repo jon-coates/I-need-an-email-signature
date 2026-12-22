@@ -59,7 +59,11 @@ export function Footer() {
           <a href="https://fontawesome.com" className="underline underline-offset-2">
             Font Awesome
           </a>{' '}
-          (CC BY 4.0).
+          (CC BY 4.0). Photo by{' '}
+          <a href="https://unsplash.com/photos/kXmKqYOGA4Y" className="underline underline-offset-2">
+            Christina @ wocintechchat.com
+          </a>{' '}
+          on Unsplash. The name and details beside it are made up.
         </p>
       </div>
     </footer>
