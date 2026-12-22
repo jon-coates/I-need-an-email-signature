@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { CompareDemo, DarkDemo } from '@/components/site/demos'
+import { cn } from 'cn'
+import { FONTS, type FontKey } from '@/lib/sig/model'
 
 export interface Lesson {
   slug: string
@@ -14,9 +16,9 @@ export interface Lesson {
   body: () => ReactNode
 }
 
-const Table = ({ head, rows }: { head: string[]; rows: ReactNode[][] }) => (
+const Table = ({ head, rows, narrow }: { head: string[]; rows: ReactNode[][]; narrow?: boolean }) => (
   <div className="overflow-x-auto rounded-xl border">
-    <table className="w-full min-w-[34rem] text-left text-[0.9375rem]">
+    <table className={cn('w-full text-left text-[0.9375rem]', !narrow && 'min-w-[34rem]')}>
       <thead className="bg-muted">
         <tr>
           {head.map((h) => (
@@ -51,6 +53,12 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer">
     {children}
   </a>
+)
+
+const Sample = ({ font }: { font: FontKey }) => (
+  <span className="text-foreground text-base whitespace-nowrap" style={{ fontFamily: FONTS[font].stack }}>
+    {FONTS[font].label}
+  </span>
 )
 
 export const LESSONS: Lesson[] = [
@@ -251,6 +259,111 @@ export const LESSONS: Lesson[] = [
         <p>
           Google doesn’t publish how its apps choose colours, so our Gmail preview is a close guess. Send a test to a real phone if dark
           mode matters to you.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'fonts',
+    title: 'What’s the best font for an email signature?',
+    short: 'Fonts',
+    summary: 'Which fonts are safe to use, what size to use, and what happens to your brand font.',
+    minutes: 4,
+    gist: [
+      'Use Arial if you’re not sure. Verdana and Georgia are good choices too.',
+      'Set contact details at 13 or 14 pixels, which is about 10 points in Outlook.',
+      'Your brand font will only show for people who have it installed, so keep it for your logo.',
+    ],
+    body: () => (
+      <>
+        <p>
+          An email doesn’t carry its fonts with it. It carries a list of font names, and the reader’s device uses the first one it has. A
+          good signature font is one that’s already on most computers and phones.
+        </p>
+        <h2>Fonts you can rely on</h2>
+        <p>
+          The builder has seven, and they all come with Windows and Macs. Each name below is set in its own font, if your device has it.
+        </p>
+        <Table
+          narrow
+          head={['Font', 'What it’s like']}
+          rows={[
+            [<Sample key="f" font="arial" />, 'Plain and compact. The safe choice.'],
+            [<Sample key="f" font="verdana" />, 'Wide and very clear at small sizes. Long lines take more room.'],
+            [<Sample key="f" font="tahoma" />, 'Like Verdana, but narrower.'],
+            [<Sample key="f" font="trebuchet" />, 'Rounder and a bit less formal.'],
+            [<Sample key="f" font="georgia" />, 'A serif that’s easy to read on screens.'],
+            [<Sample key="f" font="times" />, 'Traditional, and small for its size. Go up a pixel.'],
+            [<Sample key="f" font="courier" />, 'Looks like a typewriter. Very wide.'],
+          ]}
+        />
+        <p>iPhones have all of them except Tahoma, which gets swapped for a similar font.</p>
+        <p>
+          Android has its own fonts and uses them in place of most of these. Arial, Verdana and Tahoma all come out as its standard sans
+          serif, and Georgia and Times New Roman as its serif. Line lengths change slightly, so leave some room in your layout.
+        </p>
+        <h2>Size</h2>
+        <p>
+          Use 13 or 14 pixels for contact details, and one or two pixels more for your name. Gmail and web pages usually work in pixels,
+          while Outlook uses points: 10 points is about 13 pixels, and 10.5 points is 14.
+        </p>
+        <p>
+          Accessibility guidelines don’t set a minimum size. Anything under 12 pixels is hard to read on a phone, so keep it for small
+          print.
+        </p>
+        <h2>Can I use my brand font or a Google font?</h2>
+        <p>
+          You can put its name in the code, but only people who have it installed will see it. Web pages get around this by downloading the
+          font. That needs a style block, which is dropped when you paste a signature, and{' '}
+          <Out href="https://www.caniemail.com/features/css-at-font-face/">Gmail doesn’t support it</Out> anyway.
+        </p>
+        <p>
+          Your logo is the place for your brand font, because it’s an image. For the text, choose the font in the table that’s closest to
+          it. Leave your phone number and email as text, since <Link href="/learn/contact-details-in-images">details in an image</Link>{' '}
+          can’t be tapped, copied or read aloud.
+        </p>
+        <h2>What about Aptos and Calibri?</h2>
+        <p>
+          They look fine to you in Outlook, but not everyone has them. Aptos is one of Microsoft’s{' '}
+          <Out href="https://support.microsoft.com/en-us/office/cloud-fonts-in-office-f7b009fe-037f-45ed-a556-b5fe6ede6adb">
+            cloud fonts
+          </Out>
+          , which Microsoft lists as unavailable in Outlook on the web and on phones. Calibri comes with Windows, but Apple doesn’t include
+          it on Macs or iPhones. People without them see a different font.
+        </p>
+        <h2>Handwriting fonts</h2>
+        <p>
+          A script font has the same problem as a brand font. If you’d like a handwritten sign-off, add it as a small image with your name
+          as the description, and type your name underneath as well.
+        </p>
+        <h2>Keeping it tidy</h2>
+        <ul>
+          <li>Use one font. Make your name stand out with bold or a slightly larger size.</li>
+          <li>Leave underlines for links.</li>
+          <li>Avoid long lines in capitals, which are slower to read.</li>
+          <li>Choose a dark colour, and check how it looks in dark mode.</li>
+        </ul>
+        <h2>If the font changes after you paste it</h2>
+        <p>
+          In Apple Mail, untick Always match my default message font in the signature settings. In other apps, paste normally and avoid any
+          option called “Paste as plain text” or “Match formatting”. The <Link href="/guides">setup guides</Link> have the steps for each
+          app.
+        </p>
+        <h2>The technical part</h2>
+        <p>
+          The builder writes a list with each font, such as <code>{FONTS.trebuchet.stack}</code>. The last entry is a general type, so a
+          device with none of the named fonts still picks something similar. The list is written out again on each piece of text, so none of
+          it depends on a style set further up.
+        </p>
+        <p>
+          The device details come from{' '}
+          <Out href="https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list">Microsoft’s Windows 11 list</Out>,{' '}
+          <Out href="https://support.apple.com/en-us/120414">Apple’s Mac list</Out>,{' '}
+          <Out href="https://developer.apple.com/fonts/system-fonts/">Apple’s iPhone list</Out> and{' '}
+          <Out href="https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/data/fonts/fonts.xml">
+            Android’s source code
+          </Out>
+          . Phone makers can change the fonts on their own Android models.
         </p>
       </>
     ),

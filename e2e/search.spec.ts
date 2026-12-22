@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /** What a crawler gets: the HTML as sent, before any script runs. */
-const PAGES = ['/', '/templates', '/guides', '/guides/gmail', '/learn', '/learn/what-to-include', '/teams', '/build']
+const PAGES = ['/', '/templates', '/guides', '/guides/gmail', '/learn', '/learn/what-to-include', '/learn/fonts', '/teams', '/build']
 
 test('every page has its own title, description and canonical address', async ({ request }) => {
   const seen = new Set<string>()
@@ -22,6 +22,7 @@ test('structured data parses, and matches the page', async ({ request }) => {
     ['/', ['Organization', 'WebSite', 'WebApplication']],
     ['/guides/gmail', ['Article', 'BreadcrumbList']],
     ['/learn/what-to-include', ['Article', 'BreadcrumbList']],
+    ['/learn/fonts', ['Article', 'BreadcrumbList']],
   ] as const) {
     const html = await (await request.get(path)).text()
     const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1])

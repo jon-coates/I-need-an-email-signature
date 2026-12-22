@@ -161,7 +161,12 @@ export function LookPanel({ design, edit }: { design: Design; edit: Edit }) {
               ))}
             </SelectContent>
           </Select>
-          <Hint>These come with nearly every computer. Your brand font would only show for people who have it installed.</Hint>
+          <Hint>
+            These come with nearly every computer. Your brand font would only show for people who have it installed.{' '}
+            <a href="/learn/fonts" target="_blank" className="underline underline-offset-2">
+              More about fonts
+            </a>
+          </Hint>
           <Hint deep>@font-face needs a style block, and signatures can’t carry one.</Hint>
         </div>
         <div className="grid gap-2.5">

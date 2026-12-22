@@ -6,7 +6,7 @@ import { LESSONS } from '@/content/lessons'
 
 export const metadata: Metadata = {
   title: 'How email signatures work',
-  description: 'Short, plain-English reads on image hosting, dark mode, accessibility, what to include and the code underneath.',
+  description: 'Short, plain-English reads on image hosting, fonts, dark mode, accessibility, what to include and the code underneath.',
   alternates: { canonical: '/learn' },
 }
 

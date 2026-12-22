@@ -13,6 +13,7 @@ for (const path of [
   '/teams',
   '/guides/gmail',
   '/learn/dark-mode',
+  '/learn/fonts',
   '/learn/contact-details-in-images',
   '/learn/why-tables',
   '/privacy',
