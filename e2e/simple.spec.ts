@@ -93,3 +93,14 @@ test('advanced keeps the signature, and is remembered', async ({ page }) => {
   await page.getByRole('button', { name: 'Simple' }).click()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ada Lim')
 })
+
+test('extras stay hidden until they are filled in, and move between templates', async ({ page }) => {
+  await open(page, '/build#template=one-line&name=Ada%20Lim')
+  await expect(mail(page).getByText('Book a time with me')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Booking button' }).click()
+  await page.getByLabel('Booking link').fill('example.com/book')
+  await expect(mail(page).getByText('Book a time with me')).toBeVisible()
+  await page.getByRole('button', { name: 'Template', exact: true }).click()
+  await page.getByRole('button', { name: /^Letterhead/ }).click()
+  await expect(mail(page).getByText('Book a time with me')).toBeVisible()
+})

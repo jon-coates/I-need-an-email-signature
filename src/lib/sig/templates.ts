@@ -26,6 +26,10 @@ const image = (slot: 'photo' | 'logo' | 'banner', width: number, shape: 'square'
   shape,
 })
 const social: Draft = { type: 'social' }
+/** Every template takes these. They stay out of sight until they’re filled in. */
+const extraSocial: Draft = { type: 'social', extra: true }
+const extraButton: Draft = { type: 'button', label: 'Book a time with me', link: '', extra: true }
+const extraBanner: Draft = { type: 'image', slot: 'banner', width: 320, shape: 'square', extra: true }
 const legal = text('{legal}', { step: -3, tone: 'muted' })
 
 interface DraftCol extends Partial<Omit<Column, 'id' | 'blocks'>> {
@@ -74,12 +78,13 @@ export const TEMPLATES: Template[] = [
                 text('{name}[ ({pronouns})]', { step: 3, bold: true }),
                 text('{role}[, {company}]', { tone: 'muted' }),
                 contact(),
+                extraButton,
                 social,
               ],
             },
           ],
         },
-        { cols: [{ blocks: [legal] }] },
+        { cols: [{ blocks: [extraBanner, legal] }] },
       ]),
   },
   {
@@ -97,7 +102,9 @@ export const TEMPLATES: Template[] = [
                 text('{name}[ ({pronouns})]', { step: 2, bold: true }),
                 text('{role}[, {company}]', { tone: 'muted' }),
                 contact({ labels: 'letter' }),
+                extraButton,
                 social,
+                extraBanner,
                 legal,
               ],
             },
@@ -122,7 +129,9 @@ export const TEMPLATES: Template[] = [
                 text('{name}[ ({pronouns})]', { step: 3, bold: true }),
                 text('{role}', { tone: 'muted' }),
                 contact({ labels: 'word' }),
+                extraButton,
                 social,
+                extraBanner,
                 legal,
               ],
             },
@@ -149,6 +158,10 @@ export const TEMPLATES: Template[] = [
                   items: ['mobile', 'website'],
                   tone: 'muted',
                 }),
+                extraButton,
+                extraSocial,
+                extraBanner,
+                legal,
               ],
             },
           ],
@@ -172,6 +185,7 @@ export const TEMPLATES: Template[] = [
                 text('{name}', { step: 5, bold: true, tone: 'accent' }),
                 text('{role}[, {company}]'),
                 contact({ items: ['mobile', 'email', 'website'] }),
+                extraButton,
               ],
             },
             {
@@ -182,7 +196,7 @@ export const TEMPLATES: Template[] = [
             },
           ],
         },
-        { cols: [{ blocks: [legal] }] },
+        { cols: [{ blocks: [extraBanner, legal] }] },
       ]),
   },
   {
@@ -203,11 +217,12 @@ export const TEMPLATES: Template[] = [
                 text('{role}[, {company}]', { tone: 'muted' }),
                 contact({ items: ['mobile', 'email'] }),
                 { type: 'button', label: 'Book a time with me', link: '' },
+                extraSocial,
               ],
             },
           ],
         },
-        { cols: [{ blocks: [legal] }] },
+        { cols: [{ blocks: [extraBanner, legal] }] },
       ]),
   },
   {
@@ -228,6 +243,7 @@ export const TEMPLATES: Template[] = [
                 text('{name}', { step: 3, bold: true }),
                 text('{role}[, {company}]', { tone: 'muted' }),
                 contact({ items: ['mobile', 'email', 'website'] }),
+                extraButton,
               ],
             },
           ],
@@ -306,4 +322,14 @@ export const SAMPLE: Details = {
     { platform: 'linkedin', url: 'https://www.linkedin.com/company/example' },
     { platform: 'instagram', url: 'https://www.instagram.com/example' },
   ],
+}
+
+/** A template with sample details, showing only what makes it different from the others. */
+export function sampleFrom(templateId: string): Design {
+  const d = designFrom(templateId, SAMPLE)
+  const layout = d.layout.map((r) => ({
+    ...r,
+    cols: r.cols.map((c) => ({ ...c, blocks: c.blocks.filter((b) => !('extra' in b && b.extra)) })),
+  }))
+  return { ...d, layout }
 }

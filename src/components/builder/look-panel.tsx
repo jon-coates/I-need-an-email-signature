@@ -11,7 +11,7 @@ import { Slider } from '@/components/ui/slider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
 import { contrast, renderHtml } from '@/lib/sig/render'
-import { designFrom, SAMPLE, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
+import { sampleFrom, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
 import { Hint } from './tips'
 import type { Edit } from './use-design'
 
@@ -30,7 +30,7 @@ const SWATCHES = [
 
 /** A template drawn small, with sample details. */
 export function TemplateThumb({ id, className }: { id: string; className?: string }) {
-  const html = useMemo(() => renderHtml(designFrom(id, SAMPLE)), [id])
+  const html = useMemo(() => renderHtml(sampleFrom(id)), [id])
   return (
     <div className={cn('pointer-events-none overflow-hidden', className)} aria-hidden>
       <div className="w-[200%] origin-top-left scale-50">

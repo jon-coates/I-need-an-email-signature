@@ -314,14 +314,14 @@ export function runChecks(design: Design, html: string, probes: Partial<Record<I
     blocks(design).flatMap((b) => {
       if (b.type === 'text') return [b.tone]
       if (b.type === 'contact') return b.labels === 'none' ? [b.tone] : [b.tone, 'accent' as const]
-      return b.type === 'social' && look.icons === 'text' ? ['accent' as const] : []
+      return b.type === 'social' && details.socials.length && look.icons === 'text' ? ['accent' as const] : []
     }),
   )
   const worst = Math.min(
     99,
     ...(['partial', 'full'] as const).flatMap((how) => [
       ...[...shownTones].map((t) => contrast(darken(look[t], 'text', how), DARK_PAGE)),
-      ...(blocks(design).some((b) => b.type === 'button')
+      ...(blocks(design).some((b) => b.type === 'button' && (b.link || details.booking))
         ? [contrast(darken(readableOn(look.accent), 'text', how), darken(look.accent, 'background', how))]
         : []),
     ]),

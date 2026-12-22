@@ -30,9 +30,25 @@ describe('simple editing', () => {
   })
   it('asks only for what the template shows', () => {
     const { keys, socials } = needs(designFrom('one-line'))
-    expect([...keys].sort()).toEqual(['company', 'mobile', 'name', 'role', 'website'])
+    expect([...keys].sort()).toEqual(['company', 'legal', 'mobile', 'name', 'role', 'website'])
     expect(socials).toBe(false)
     expect(needs(designFrom('book-me')).keys.has('booking')).toBe(true)
+  })
+  it('gives every template the same extras, shown only when they’re filled in', () => {
+    for (const { id } of TEMPLATES) {
+      const bare = { ...emptyDetails(), name: 'Ada Lim' }
+      const empty = renderHtml(designFrom(id, bare))
+      expect(empty, id).not.toMatch(/<img|linkedin|Book a time/i)
+      const full = renderHtml(
+        designFrom(id, { ...bare, socials: SAMPLE.socials, booking: SAMPLE.booking, legal: 'ABN 00', images: SAMPLE.images }),
+      )
+      for (const part of ['linkedin.com', 'Book a time with me', 'banner.png', 'ABN 00'])
+        expect(full.split(part).length - 1, `${id}: ${part}`).toBe(1)
+      expect(full.length, id).toBeLessThan(10_000)
+    }
+    const preview = renderHtml(designFrom('one-line'), { ghosts: SAMPLE })
+    expect(preview).toContain('Mina Okafor')
+    expect(preview).not.toMatch(/linkedin|banner|Book a time/i)
   })
   it('keeps a chosen colour when the template changes, and not a default one', () => {
     const plain = designFrom('plain', SAMPLE)
@@ -289,11 +305,13 @@ describe('layout edits', () => {
     expect(findBlock(l, id)?.ri).toBe(1)
     for (let i = 0; i < 20; i += 1) l = moveBlock(l, id, -1)
     expect(findBlock(l, id)).toMatchObject({ ri: 0, ci: 0, bi: 0 })
-    expect(l.flatMap((r) => r.cols.flatMap((c) => c.blocks))).toHaveLength(6)
+    const count = (x: typeof l) => x.flatMap((r) => r.cols.flatMap((c) => c.blocks)).length
+    expect(count(l)).toBe(count(start))
   })
   it('keeps blocks when a column goes', () => {
     const l = designFrom('side-by-side').layout
-    expect(removeColumn(l, l[0].cols[0].id)[0].cols[0].blocks).toHaveLength(5)
+    const [a, b] = l[0].cols
+    expect(removeColumn(l, a.id)[0].cols[0].blocks).toHaveLength(a.blocks.length + b.blocks.length)
   })
   it('drops rows and blocks', () => {
     const l = designFrom('side-by-side').layout

@@ -32,6 +32,7 @@ import {
   addColumn,
   applyDrop,
   insertBlock,
+  isExtra,
   moveBlock,
   moveRow,
   removeBlock,
@@ -161,6 +162,11 @@ const CONTACT = [
 ] as const
 
 function describe(b: Block): { icon: LucideIcon; label: string } {
+  const about = kindOf(b)
+  return isExtra(b) ? { ...about, label: `${about.label} (when filled in)` } : about
+}
+
+function kindOf(b: Block): { icon: LucideIcon; label: string } {
   switch (b.type) {
     case 'text': {
       const plain = b.text.replace(/[[\]]/g, '').replace(/\{(\w+)\}/g, (_, k) => TOKENS.find((t) => t[0] === k)?.[1] ?? k)

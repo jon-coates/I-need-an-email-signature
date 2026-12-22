@@ -2,7 +2,7 @@
 
 import { CircleCheck, CircleX, ImageIcon, LoaderCircle, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { insertBlock, usesSlot } from '@/lib/sig/edit'
+import { insertBlock, needs, usesSlot } from '@/lib/sig/edit'
 import { assessImageUrl, type Probe } from '@/lib/sig/image-url'
 import { IMAGE_SLOTS, newId, safeUrl, type Design, type ImageSlot, type SigImage } from '@/lib/sig/model'
 import { Field } from './field'
@@ -78,6 +78,7 @@ export function ImagesPanel({ design, edit, probes, onHelp }: Props) {
       key,
     )
   const used = IMAGE_SLOTS.filter((s) => usesSlot(design, s))
+  const optional = used.filter((s) => !needs(design).slots.includes(s))
   const unused = IMAGE_SLOTS.filter((s) => !used.includes(s))
 
   return (
@@ -100,6 +101,7 @@ export function ImagesPanel({ design, edit, probes, onHelp }: Props) {
                 <ImageIcon /> Prepare one
               </Button>
             </div>
+            {optional.includes(slot) && !image.src && <Hint>Optional. It only shows once you add one.</Hint>}
             <div className="grid gap-1.5">
               <Field
                 label="Image link"

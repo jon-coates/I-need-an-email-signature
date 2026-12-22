@@ -8,11 +8,11 @@ import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CLIENTS, getClient, type ClientId, type Scenario } from '@/lib/sig/clients'
 import { renderHtml } from '@/lib/sig/render'
-import { designFrom, SAMPLE } from '@/lib/sig/templates'
+import { sampleFrom } from '@/lib/sig/templates'
 
 const ON = 'bg-background data-[state=on]:bg-foreground data-[state=on]:text-background data-[state=on]:border-foreground'
 
-const sample = (template: string) => renderHtml(designFrom(template, SAMPLE))
+const sample = (template: string) => renderHtml(sampleFrom(template))
 /** A signature drawn as one picture, the way it comes out of a design tool. */
 const PICTURE =
   '<img src="/samples/picture.png" alt="image001.png" width="480" height="132" style="display:block;width:480px;max-width:100%;height:auto">'

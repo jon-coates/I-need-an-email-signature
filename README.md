@@ -6,7 +6,7 @@ A free email signature builder. Pick a template, fill in your details, and see h
 
 ## What it does
 
-- **Three steps.** Pick one of seven templates, add your details, copy. It only asks for what the template uses.
+- **Three steps.** Pick one of seven templates, add your details, copy. It only asks for what the template uses. Every template can also show social links, a booking button, a banner and small print, once they’re filled in.
 - **An advanced editor** for people who want it. Templates are made of rows, columns and blocks that you can drag around, or move with buttons.
 - **Previews.** Gmail on the web, iPhone and Android, new and classic Outlook, Apple Mail and iPhone Mail, one at a time or side by side.
 - **Checks.** Image links that won’t load for other people, contact details inside images, contrast in light and dark mode, phone width, Gmail’s 10,000 character limit and more. Many have a button that fixes them.

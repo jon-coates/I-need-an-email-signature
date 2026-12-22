@@ -128,6 +128,7 @@ export function iconPath(platform: string, style: 'brand' | 'dark' | 'grey') {
 /** The inside of one block, or '' when it has nothing to show. */
 function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | null {
   const { details, look } = ctx.d
+  const samples = 'extra' in block && block.extra ? undefined : ctx.o.ghosts
   switch (block.type) {
     case 'text': {
       const text = resolveText(block.text, (k) => ctx.value(k).text !== '')
@@ -158,8 +159,8 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
     }
     case 'image': {
       const own = details.images[block.slot]
-      const ghost = !own.src && ctx.o.ghosts?.images[block.slot].src
-      const image = ghost ? ctx.o.ghosts!.images[block.slot] : own
+      const ghost = !own.src && samples?.images[block.slot].src
+      const image = ghost ? samples!.images[block.slot] : own
       const src = safeUrl(image.src)
       if (!src) return null
       const height = image.w && image.h ? Math.round((block.width * image.h) / image.w) : 0
@@ -173,7 +174,7 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
     }
     case 'social': {
       const list = details.socials.filter((s) => safeUrl(s.url))
-      const ghosts = list.length ? [] : (ctx.o.ghosts?.socials ?? [])
+      const ghosts = list.length ? [] : (samples?.socials ?? [])
       const all = list.length ? list : ghosts
       if (!all.length) return null
       if (look.icons === 'text') {
@@ -198,7 +199,7 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
     }
     case 'button': {
       const link = safeUrl(block.link || details.booking)
-      const ghost = !link && ctx.o.ghosts
+      const ghost = !link && samples
       if ((!link && !ghost) || !block.label.trim()) return null
       const text = readableOn(look.accent)
       const label = `<span style="color:${text}">${escapeHtml(block.label)}</span>`

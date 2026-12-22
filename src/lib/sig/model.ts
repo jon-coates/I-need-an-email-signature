@@ -149,6 +149,8 @@ const id = z
   .max(24)
   .regex(/^[\w-]+$/)
 const tone = z.enum(['ink', 'muted', 'accent'])
+/** An optional extra. It has no placeholder, so it only shows once it’s filled in. */
+const extra = z.literal(true).optional()
 
 const blockSchema = z.discriminatedUnion('type', [
   z.object({
@@ -174,14 +176,16 @@ const blockSchema = z.discriminatedUnion('type', [
     slot: z.enum(IMAGE_SLOTS),
     width: z.number().min(16).max(600),
     shape: z.enum(['square', 'rounded', 'circle']).default('square'),
+    extra,
   }),
-  z.object({ id, type: z.literal('social') }),
+  z.object({ id, type: z.literal('social'), extra }),
   z.object({
     id,
     type: z.literal('button'),
     label: line(60),
     /** Empty uses the booking link from the details. */
     link: url.default(''),
+    extra,
   }),
   z.object({
     id,

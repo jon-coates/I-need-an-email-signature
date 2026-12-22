@@ -6,9 +6,9 @@ import { useEffect, useRef } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import type { Check as SigCheck, Target } from '@/lib/sig/checks'
-import { needs, removeSlot, usesSlot } from '@/lib/sig/edit'
+import { needs, removeSlot } from '@/lib/sig/edit'
 import type { Probe } from '@/lib/sig/image-url'
-import { IMAGE_SLOTS, safeUrl, type Design, type DetailKey, type ImageSlot } from '@/lib/sig/model'
+import { safeUrl, type Design, type DetailKey, type ImageSlot, type SigImage } from '@/lib/sig/model'
 import { isCustom } from '@/lib/sig/templates'
 import { SocialLinks } from './details-panel'
 import { Field } from './field'
@@ -157,12 +157,11 @@ const FIELDS: Record<DetailKey, Omit<React.ComponentProps<typeof Field>, 'value'
   },
 }
 const MAIN: DetailKey[] = ['name', 'role', 'company', 'mobile', 'phone', 'email', 'website', 'booking', 'address']
-const EXTRA: DetailKey[] = ['pronouns', 'legal']
 const LINKS: DetailKey[] = ['website', 'booking']
 
 function Fill({ design, edit, probes, onHelp }: Props) {
   const d = design.details
-  const { keys, socials } = needs(design)
+  const { keys, socials, slots, extras } = needs(design)
   const field = (key: DetailKey) => (
     <Field
       key={key}
@@ -173,7 +172,23 @@ function Fill({ design, edit, probes, onHelp }: Props) {
       error={LINKS.includes(key) && d[key].trim() && !safeUrl(d[key]) ? 'This isn’t a web address yet.' : undefined}
     />
   )
-  const extras = EXTRA.filter((k) => keys.has(k))
+  const optional = [
+    extras.social && {
+      id: 'social',
+      title: 'Social links',
+      on: d.socials.some((s) => s.url.trim()),
+      body: <SocialLinks design={design} edit={edit} />,
+    },
+    extras.booking && { id: 'booking', title: 'Booking button', on: d.booking.trim() !== '', body: field('booking') },
+    extras.banner && {
+      id: 'banner',
+      title: 'Banner',
+      on: d.images.banner.src !== '',
+      body: <ImageField slot="banner" extra design={design} edit={edit} probes={probes} onHelp={onHelp} />,
+    },
+    keys.has('pronouns') && { id: 'pronouns', title: 'Pronouns', on: d.pronouns.trim() !== '', body: field('pronouns') },
+    keys.has('legal') && { id: 'legal', title: 'Small print', on: d.legal.trim() !== '', body: field('legal') },
+  ].filter((x) => x !== false)
   return (
     <div className="grid gap-7">
       <div className="grid gap-4">
@@ -181,77 +196,12 @@ function Fill({ design, edit, probes, onHelp }: Props) {
         {MAIN.filter((k) => keys.has(k)).map(field)}
       </div>
 
-      {IMAGE_SLOTS.filter((s) => usesSlot(design, s)).map((slot) => {
-        const image = d.images[slot]
-        const name = SLOTS[slot].label
-        const short = slot === 'photo' ? 'photo' : slot
-        return (
-          <section key={slot} className="grid gap-3 border-t pt-5" data-field={slot}>
-            <h3 className="text-base font-semibold">{name}</h3>
-            {image.src ? (
-              <>
-                <div className="flex items-center gap-4">
-                  <img
-                    src={safeUrl(image.src) || image.src}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="bg-muted max-h-16 max-w-32 rounded-md object-contain"
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" onClick={() => onHelp(slot)}>
-                      Change
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        edit((x) => ({
-                          ...x,
-                          details: { ...x.details, images: { ...x.details.images, [slot]: { src: '', alt: '', link: '', w: 0, h: 0 } } },
-                        }))
-                      }
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-                <ImageStatus src={image.src} probe={probes[slot]} />
-                {slot === 'banner' && (
-                  <Field
-                    label="Words on the banner"
-                    value={image.alt}
-                    maxLength={200}
-                    hint="People who have images off see this instead."
-                    onChange={(alt) =>
-                      edit(
-                        (x) => ({
-                          ...x,
-                          details: { ...x.details, images: { ...x.details.images, banner: { ...x.details.images.banner, alt } } },
-                        }),
-                        'a-banner',
-                      )
-                    }
-                  />
-                )}
-              </>
-            ) : (
-              <>
-                <p className="text-muted-foreground text-sm leading-snug">
-                  It needs to be on the web so other people can see it. We’ll take you through it.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" onClick={() => onHelp(slot)}>
-                    <ImageIcon /> Add a {short}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => edit((x) => ({ ...x, layout: removeSlot(x.layout, slot) }))}>
-                    I don’t want a {short}
-                  </Button>
-                </div>
-              </>
-            )}
-          </section>
-        )
-      })}
+      {slots.map((slot) => (
+        <section key={slot} className="grid gap-3 border-t pt-5" data-field={slot}>
+          <h3 className="text-base font-semibold">{SLOTS[slot].label}</h3>
+          <ImageField slot={slot} design={design} edit={edit} probes={probes} onHelp={onHelp} />
+        </section>
+      ))}
 
       {socials && (
         <section className="grid gap-3 border-t pt-5" data-field="social">
@@ -260,15 +210,103 @@ function Fill({ design, edit, probes, onHelp }: Props) {
         </section>
       )}
 
-      {extras.length > 0 && (
-        <Accordion type="single" collapsible className="border-t">
-          <AccordionItem value="extras">
-            <AccordionTrigger>Pronouns and small print</AccordionTrigger>
-            <AccordionContent className="grid gap-4 px-0.5 pt-1 pb-6">{extras.map(field)}</AccordionContent>
-          </AccordionItem>
-        </Accordion>
+      {optional.length > 0 && (
+        <section className="border-t pt-5">
+          <h3 className="text-base font-semibold">Extras</h3>
+          <p className="text-muted-foreground mt-1 mb-2 text-sm leading-snug">Each one only shows up once you fill it in.</p>
+          <Accordion type="multiple" defaultValue={optional.filter((x) => x.on).map((x) => x.id)}>
+            {optional.map((x) => (
+              <AccordionItem key={x.id} value={x.id}>
+                <AccordionTrigger>
+                  <span className="flex items-center gap-2">
+                    {x.title}
+                    {x.on && <span className="bg-good-soft text-good rounded-full px-2 py-0.5 text-xs font-medium">Added</span>}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="grid gap-3 px-0.5 pt-1 pb-6" data-field={x.id}>
+                  {x.body}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
       )}
     </div>
+  )
+}
+
+function ImageField({
+  slot,
+  design,
+  edit,
+  probes,
+  onHelp,
+  extra,
+}: { slot: ImageSlot; extra?: boolean } & Pick<Props, 'design' | 'edit' | 'probes' | 'onHelp'>) {
+  const image = design.details.images[slot]
+  const set = (patch: Partial<SigImage>, key = '') =>
+    edit(
+      (x) => ({ ...x, details: { ...x.details, images: { ...x.details.images, [slot]: { ...x.details.images[slot], ...patch } } } }),
+      key,
+    )
+  if (!image.src)
+    return (
+      <>
+        <p className="text-muted-foreground text-sm leading-snug">
+          It needs to be on the web so other people can see it. We’ll take you through it.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => onHelp(slot)}>
+            <ImageIcon /> Add a {slot}
+          </Button>
+          {!extra && (
+            <Button variant="ghost" size="sm" onClick={() => edit((x) => ({ ...x, layout: removeSlot(x.layout, slot) }))}>
+              I don’t want a {slot}
+            </Button>
+          )}
+        </div>
+      </>
+    )
+  return (
+    <>
+      <div className="flex items-center gap-4">
+        <img
+          src={safeUrl(image.src) || image.src}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="bg-muted max-h-16 max-w-32 rounded-md object-contain"
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => onHelp(slot)}>
+            Change
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => set({ src: '', alt: '', link: '', w: 0, h: 0 })}>
+            Remove
+          </Button>
+        </div>
+      </div>
+      <ImageStatus src={image.src} probe={probes[slot]} />
+      {slot === 'banner' && (
+        <>
+          <Field
+            label="Words on the banner"
+            value={image.alt}
+            maxLength={200}
+            hint="People who have images off see this instead."
+            onChange={(alt) => set({ alt }, 'a-banner')}
+          />
+          <Field
+            label="Where it goes when clicked"
+            value={image.link}
+            inputMode="url"
+            maxLength={1000}
+            placeholder="example.com/event"
+            error={image.link.trim() && !safeUrl(image.link) ? 'This isn’t a web address yet.' : undefined}
+            onChange={(link) => set({ link }, 'l-banner')}
+          />
+        </>
+      )}
+    </>
   )
 }
 

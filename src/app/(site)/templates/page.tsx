@@ -18,7 +18,7 @@ export default function Page() {
     <>
       <PageHead
         title="Email signature templates and examples"
-        lead="Pick the one that’s closest and change what you like. Your details carry over if you switch, so there’s no wrong choice."
+        lead="Pick the one that’s closest and change what you like. Your details carry over if you switch, so there’s no wrong choice. You can add social links, a booking button or a banner to any of them."
       />
       <div className="wrap grid gap-5 md:grid-cols-2">
         {TEMPLATES.map((t) => (

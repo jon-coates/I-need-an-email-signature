@@ -1,4 +1,15 @@
-import { DETAIL_KEYS, newId, type Block, type Column, type Design, type DetailKey, type ImageSlot, type Layout, type Row } from './model'
+import {
+  DETAIL_KEYS,
+  IMAGE_SLOTS,
+  newId,
+  type Block,
+  type Column,
+  type Design,
+  type DetailKey,
+  type ImageSlot,
+  type Layout,
+  type Row,
+} from './model'
 
 /** Layout edits. Each takes a layout and returns a new one. */
 
@@ -145,6 +156,8 @@ export function insertBlock(layout: Layout, block: Block, afterId: string | null
 export const usesSlot = (design: Design, slot: 'photo' | 'logo' | 'banner') =>
   design.layout.some((r) => r.cols.some((c) => c.blocks.some((b) => b.type === 'image' && b.slot === slot)))
 
+export const isExtra = (b: Block) => 'extra' in b && b.extra === true
+
 /** Which details a block shows, in order. */
 export function keysOf(b: Block): DetailKey[] {
   if (b.type === 'contact') return b.items
@@ -155,8 +168,20 @@ export function keysOf(b: Block): DetailKey[] {
 
 /** What a layout needs from the person, so the simple editor asks for nothing else. */
 export function needs(design: Design) {
-  const blocks = design.layout.flatMap((r) => r.cols.flatMap((c) => c.blocks))
-  return { keys: new Set(blocks.flatMap(keysOf)), socials: blocks.some((b) => b.type === 'social') }
+  const all = design.layout.flatMap((r) => r.cols.flatMap((c) => c.blocks))
+  const main = all.filter((b) => !isExtra(b))
+  const extras = all.filter(isExtra)
+  return {
+    keys: new Set(main.flatMap(keysOf)),
+    socials: main.some((b) => b.type === 'social'),
+    slots: IMAGE_SLOTS.filter((s) => main.some((b) => b.type === 'image' && b.slot === s)),
+    /** Optional parts, which the template can show but doesn’t ask for. */
+    extras: {
+      social: extras.some((b) => b.type === 'social'),
+      booking: extras.some((b) => b.type === 'button'),
+      banner: extras.some((b) => b.type === 'image' && b.slot === 'banner'),
+    },
+  }
 }
 
 /** Takes an image out, and the empty column it leaves behind. */
