@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const open = async (page: Page, path = '/build') => {
+const open = async (page: Page, path = '/build?mode=simple') => {
   await page.goto(path)
   await expect(page.locator('[data-ready=true]')).toBeVisible()
 }
@@ -84,13 +84,13 @@ test('clicking the preview goes to that field', async ({ page }) => {
 
 test('advanced keeps the signature, and is remembered', async ({ page }) => {
   await open(page, '/build#template=plain&name=Ada%20Lim')
-  await page.getByRole('button', { name: 'Advanced' }).click()
+  await page.getByRole('button', { name: 'Advanced editor' }).click()
   await expect(page.getByRole('tab', { name: 'Layout' })).toBeVisible()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ada Lim')
   await page.goto('/')
-  await open(page)
+  await open(page, '/build')
   await expect(page.getByRole('tab', { name: 'Layout' })).toBeVisible()
-  await page.getByRole('button', { name: 'Simple' }).click()
+  await page.getByRole('button', { name: 'Simple editor' }).click()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ada Lim')
 })
 
@@ -121,4 +121,41 @@ test('a brand colour can be pasted in', async ({ page }) => {
   await expect(page.getByText('Too pale for text')).toBeVisible()
   await field.fill('#7a1fa2')
   await expect.poll(() => mail(page).locator('body').innerHTML()).toContain('#7a1fa2')
+})
+
+test('arriving with nothing asks how to make it, and a refresh asks again', async ({ page }) => {
+  await open(page, '/build')
+  await expect(page.getByRole('heading', { name: 'How do you want to make it?' })).toBeVisible()
+  await page.waitForTimeout(600)
+  await page.reload()
+  await page.getByRole('button', { name: 'Use a template' }).click()
+  await expect(page.getByRole('heading', { name: 'Pick a colour and template' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Email signature builder' })).toBeFocused()
+  await page.getByRole('button', { name: 'Share and more' }).click()
+  await page.getByRole('menuitem', { name: 'Start again' }).click()
+  await page.getByRole('button', { name: 'Use the advanced editor' }).click()
+  await expect(page.getByRole('tab', { name: 'Layout' })).toBeVisible()
+})
+
+test('a link with a design skips the question', async ({ page }) => {
+  await open(page, '/build#template=plain')
+  await expect(page.getByRole('heading', { name: 'How do you want to make it?' })).toHaveCount(0)
+})
+
+test('a chosen colour stays when the template changes', async ({ page }) => {
+  await open(page)
+  // Blue is also what this template starts with.
+  await page.getByRole('button', { name: 'Blue', exact: true }).click()
+  await page.getByRole('button', { name: /^Letterhead/ }).click()
+  await expect(page.getByRole('button', { name: 'Blue', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('an example is shown at full strength until they type', async ({ page }) => {
+  await open(page)
+  const html = () => mail(page).locator('body').innerHTML()
+  await expect.poll(html).toContain('Mina Okafor')
+  expect(await html()).not.toMatch(/opacity: ?0?\.4/)
+  await next(page)
+  await page.getByLabel('Name', { exact: true }).fill('Ada Lim')
+  await expect.poll(html).toMatch(/opacity: ?0?\.4/)
 })

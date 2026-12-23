@@ -268,11 +268,13 @@ export function designFrom(templateId: string, details: Details = emptyDetails()
 }
 
 /** Changes the template and keeps the details, along with a colour the person chose for themselves. */
-export function switchTemplate(d: Design, id: string): Design {
+/** Keeps the accent colour if it was chosen: `picked` covers choosing the one the template already had. */
+export function switchTemplate(d: Design, id: string, picked = false): Design {
   const next = designFrom(id, d.details)
-  const chosen = d.look.accent !== defaultLook(getTemplate(d.template).look).accent
-  return chosen ? { ...next, look: { ...next.look, accent: d.look.accent } } : next
+  return picked || hasOwnColour(d) ? { ...next, look: { ...next.look, accent: d.look.accent } } : next
 }
+
+export const hasOwnColour = (d: Design) => d.look.accent !== defaultLook(getTemplate(d.template).look).accent
 
 /** Compares without ids, which are different every time, or key order, which validation changes. */
 const shape = (layout: Layout) =>

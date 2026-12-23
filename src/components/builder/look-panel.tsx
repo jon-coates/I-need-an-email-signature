@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider'
 import { FONTS, type Design, type FontKey, type Look } from '@/lib/sig/model'
 import { contrast, readColour, renderHtml } from '@/lib/sig/render'
-import { sampleFrom, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
+import { hasOwnColour, sampleFrom, switchTemplate, TEMPLATES } from '@/lib/sig/templates'
 import { Hint } from './tips'
 import type { Edit } from './use-design'
 
@@ -28,18 +28,22 @@ const SWATCHES = [
 ]
 
 /** A template drawn small, with sample details. */
-export function TemplateThumb({ id, className }: { id: string; className?: string }) {
-  const html = useMemo(() => renderHtml(sampleFrom(id)), [id])
+export function TemplateThumb({ id, accent, zoom, className }: { id: string; accent?: string; zoom?: 'large'; className?: string }) {
+  const html = useMemo(() => {
+    const d = sampleFrom(id)
+    return renderHtml(accent ? { ...d, look: { ...d.look, accent } } : d)
+  }, [id, accent])
   return (
     <div className={cn('pointer-events-none overflow-hidden', className)} aria-hidden>
-      <div className="w-[200%] origin-top-left scale-50">
+      <div className={zoom === 'large' ? 'origin-top-left max-md:w-[133.4%] max-md:scale-75' : 'w-[200%] origin-top-left scale-50'}>
         <MailFrame html={html} title="Template preview" />
       </div>
     </div>
   )
 }
 
-export function TemplatePicker({ design, edit, tags }: { design: Design; edit: Edit; tags?: boolean }) {
+export function TemplatePicker({ design, edit, tags, picked = false }: { design: Design; edit: Edit; tags?: boolean; picked?: boolean }) {
+  const accent = picked || hasOwnColour(design) ? design.look.accent : undefined
   return (
     <div className="grid grid-cols-2 gap-2">
       {TEMPLATES.map((t) => {
@@ -49,13 +53,13 @@ export function TemplatePicker({ design, edit, tags }: { design: Design; edit: E
             key={t.id}
             type="button"
             aria-pressed={on}
-            onClick={() => edit((d) => switchTemplate(d, t.id))}
+            onClick={() => edit((d) => switchTemplate(d, t.id, picked))}
             className={cn(
               'focus-visible:ring-ring/50 relative grid content-between gap-2 overflow-hidden rounded-lg border p-2.5 text-left outline-none transition-colors focus-visible:ring-[3px]',
               on ? 'border-foreground ring-foreground ring-1' : 'hover:border-input hover:bg-muted/60',
             )}
           >
-            <TemplateThumb id={t.id} className={tags ? 'h-[92px]' : 'h-[72px]'} />
+            <TemplateThumb id={t.id} accent={accent} className="h-[116px]" />
             <span className="grid text-[0.8125rem]">
               <span className="font-medium">{t.name}</span>
               {tags && <span className="text-muted-foreground text-xs">{t.tags.join(', ')}</span>}
@@ -70,7 +74,7 @@ export function TemplatePicker({ design, edit, tags }: { design: Design; edit: E
 
 export function Swatches({ design, edit }: { design: Design; edit: Edit }) {
   return (
-    <div className="flex flex-wrap gap-2.5" role="group" aria-label="Accent colours">
+    <div className="flex max-w-[23rem] flex-wrap justify-between gap-1.5" role="group" aria-label="Accent colours">
       {SWATCHES.map(([hex, name]) => (
         <button
           key={hex}
@@ -151,18 +155,18 @@ export function LookPanel({ design, edit }: { design: Design; edit: Edit }) {
   const set = (patch: Partial<Look>, key = '') => edit((d) => ({ ...d, look: { ...d.look, ...patch } }), key)
   return (
     <div className="grid gap-7">
-      <section className="grid gap-3">
-        <h3 className="text-base font-semibold">Template</h3>
-        <Hint>Switching keeps your details. It replaces any layout changes, and you can undo it.</Hint>
-        <TemplatePicker design={design} edit={edit} />
-      </section>
-
       <section className="grid gap-4">
         <h3 className="text-base font-semibold">Colour</h3>
         <Swatches design={design} edit={edit} />
         <ColourField label="Accent" value={look.accent} onChange={(accent) => set({ accent }, 'accent')} />
         <ColourField label="Main text" value={look.ink} onChange={(ink) => set({ ink }, 'ink')} />
         <ColourField label="Quiet text" value={look.muted} onChange={(muted) => set({ muted }, 'muted')} />
+      </section>
+
+      <section className="grid gap-3">
+        <h3 className="text-base font-semibold">Template</h3>
+        <Hint>Switching keeps your details. It replaces any layout changes, and you can undo it.</Hint>
+        <TemplatePicker design={design} edit={edit} />
       </section>
 
       <section className="grid gap-4">

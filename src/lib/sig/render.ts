@@ -17,6 +17,8 @@ export interface RenderOptions {
   ghosts?: Details
   /** Adds data-b attributes so the editor can tell what was clicked. */
   editable?: boolean
+  /** Shows the ghosts at full strength, for when all of it is an example. */
+  example?: boolean
 }
 
 export const escapeHtml = (text: string) =>
@@ -100,7 +102,7 @@ function detailHtml(ctx: Ctx, key: DetailKey, colour: string): string {
   const { text, ghost } = ctx.value(key)
   if (!text) return ''
   const label = escapeHtml(shown(key, text))
-  if (ghost) return `<span style="color:${GHOST}">${label}</span>`
+  if (ghost && !ctx.o.example) return `<span style="color:${GHOST}">${label}</span>`
   const href = hrefFor(key, text)
   return href ? anchor(href, label, colour) : label
 }
@@ -161,7 +163,7 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
       if (!src) return null
       const height = image.w && image.h ? Math.round((block.width * image.h) / image.w) : 0
       const radius = block.shape === 'circle' ? 'border-radius:50%;' : block.shape === 'rounded' ? 'border-radius:8px;' : ''
-      const img = `<img src="${escapeHtml(absolute(ctx, src))}" alt="${escapeHtml(image.alt)}" width="${block.width}"${height ? ` height="${height}"` : ''} border="0" style="display:block;${radius}width:${block.width}px;${height ? `height:${height}px;` : ''}${ghost ? 'opacity:.4;' : ''}${font(ctx, -2, look.muted)}">`
+      const img = `<img src="${escapeHtml(absolute(ctx, src))}" alt="${escapeHtml(image.alt)}" width="${block.width}"${height ? ` height="${height}"` : ''} border="0" style="display:block;${radius}width:${block.width}px;${height ? `height:${height}px;` : ''}${ghost && !ctx.o.example ? 'opacity:.4;' : ''}${font(ctx, -2, look.muted)}">`
       const link = safeUrl(own.link)
       return {
         html: link ? anchor(link, img, look.accent) : img,
@@ -173,7 +175,7 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
       const ghosts = list.length ? [] : (samples?.socials ?? [])
       const all = list.length ? list : ghosts
       if (!all.length) return null
-      const colour = ghosts.length ? GHOST : look.accent
+      const colour = ghosts.length && !ctx.o.example ? GHOST : look.accent
       return {
         html: all
           .map((s) => anchor(safeUrl(s.url), PLATFORM_LABELS[s.platform], colour))
@@ -188,7 +190,7 @@ function blockBody(ctx: Ctx, block: Block): { html: string; style: string } | nu
       const text = readableOn(look.accent)
       const label = `<span style="color:${text}">${escapeHtml(block.label)}</span>`
       return {
-        html: `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${look.accent}" style="background-color:${look.accent};border-radius:4px;padding:7px 14px;${font(ctx, -1, text, true)}${ghost ? ';opacity:.4' : ''}">${link ? anchor(link, label, text) : label}</td></tr></table>`,
+        html: `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${look.accent}" style="background-color:${look.accent};border-radius:4px;padding:7px 14px;${font(ctx, -1, text, true)}${ghost && !ctx.o.example ? ';opacity:.4' : ''}">${link ? anchor(link, label, text) : label}</td></tr></table>`,
         style: '',
       }
     }
@@ -247,7 +249,7 @@ function rowHtml(ctx: Ctx, row: Row): string {
     const next = cols[i + 1]?.col
     const right = next ? (next.rule ? row.gap : 0) : 0
     const left = i ? row.gap : 0
-    const rule = i && col.rule ? `border-left:2px solid ${ctx.d.look.accent};` : ''
+    const rule = i && col.rule ? `border-left:1px solid ${ctx.d.look.accent};` : ''
     return `<td valign="${col.valign}" style="${rule}vertical-align:${col.valign};padding:0 ${right}px 0 ${left}px">${html}</td>`
   })
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${cells.join('')}</tr></table>`

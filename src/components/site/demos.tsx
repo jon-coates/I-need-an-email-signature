@@ -1,10 +1,10 @@
 'use client'
 
 import { cn } from 'cn'
-import { Check, ImageOff, Moon, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { MailPreview } from '@/components/preview/mail-preview'
-import { Toggle } from '@/components/ui/toggle'
+import { Segments, ViewBar, ViewSwitch } from '@/components/preview/view-bar'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CLIENTS, getClient, type ClientId, type Scenario } from '@/lib/sig/clients'
 import { renderHtml } from '@/lib/sig/render'
@@ -17,6 +17,12 @@ const sample = (template: string) => renderHtml(sampleFrom(template))
 const PICTURE =
   '<img src="/samples/picture.png" alt="image001.png" width="480" height="132" style="display:block;width:480px;max-width:100%;height:auto">'
 
+const HERO: { id: ClientId; name: string }[] = [
+  { id: 'gmail', name: 'Gmail' },
+  { id: 'gmail-iphone', name: 'Gmail app' },
+  { id: 'outlook-classic', name: 'Outlook' },
+]
+
 /** The home page hero: the real preview, with real controls. */
 export function HeroDemo() {
   const [client, setClient] = useState<ClientId>('gmail')
@@ -27,50 +33,13 @@ export function HeroDemo() {
   const html = useMemo(() => sample('book-me'), [])
   return (
     <div className="bg-canary rounded-2xl p-4 sm:p-7">
-      <div className="mb-5 flex flex-wrap justify-between gap-2">
-        <ToggleGroup
-          type="single"
-          value={client}
-          onValueChange={(v) => v && setClient(v as ClientId)}
-          aria-label="Mail app"
-          className="bg-background rounded-lg p-1"
-        >
-          {(
-            [
-              ['gmail', 'Gmail'],
-              ['gmail-iphone', 'Gmail app'],
-              ['outlook-classic', 'Outlook'],
-            ] as const
-          ).map(([id, label]) => (
-            <ToggleGroupItem
-              key={id}
-              value={id}
-              size="sm"
-              className="data-[state=on]:bg-foreground data-[state=on]:text-background rounded-md! px-2.5"
-            >
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <div className="flex gap-2">
-          <Toggle
-            variant="outline"
-            className={cn(ON, 'h-10 border-transparent')}
-            pressed={!scenario.images}
-            onPressedChange={(off) => setScenario({ ...scenario, images: !off })}
-          >
-            <ImageOff /> Images off
-          </Toggle>
-          <Toggle
-            variant="outline"
-            className={cn(ON, 'h-10 border-transparent')}
-            pressed={scenario.dark}
-            onPressedChange={(dark) => setScenario({ ...scenario, dark })}
-          >
-            <Moon /> Dark
-          </Toggle>
+      <ViewBar className="mb-5 border-transparent">
+        <Segments label="Mail app" options={HERO} value={client} onChange={setClient} className="max-sm:w-full" />
+        <div className="flex gap-5 px-2">
+          <ViewSwitch label="Hide images" checked={!scenario.images} onChange={(off) => setScenario({ ...scenario, images: !off })} />
+          <ViewSwitch label="Dark mode" checked={scenario.dark} onChange={(dark) => setScenario({ ...scenario, dark })} />
         </div>
-      </div>
+      </ViewBar>
       <div className="flex min-h-[23.5rem] items-center">
         <MailPreview html={html} client={getClient(client)} scenario={scenario} />
       </div>
@@ -168,9 +137,9 @@ export function DarkDemo() {
   const html = useMemo(() => sample('book-me'), [])
   return (
     <div className="not-prose bg-muted grid gap-5 rounded-2xl p-4 sm:p-6">
-      <Toggle variant="outline" className={cn(ON, 'justify-self-start')} pressed={dark} onPressedChange={setDark}>
-        <Moon /> Dark mode
-      </Toggle>
+      <ViewBar className="w-fit px-3">
+        <ViewSwitch label="Dark mode" checked={dark} onChange={setDark} />
+      </ViewBar>
       <div className="grid items-start gap-6 sm:grid-cols-2">
         {CLIENTS.map((c) => (
           <MailPreview key={c.id} html={html} client={c} scenario={{ images: true, dark }} />

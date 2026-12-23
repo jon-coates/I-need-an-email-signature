@@ -56,10 +56,12 @@ export function MailPreview({
     const sig = simulate(html, client, scenario)
     if (bare) return sig
     const plain = sig.replace(/ data-b="[^"]*"/g, '')
+    // Quieter than the signature, which is what people are here to look at.
+    const message = (inner: string) => `<div style="color:${dark ? '#9a9ea7' : '#737780'}">${inner}</div>`
     const quoted = reply
-      ? `<div style="margin-top:22px;padding-left:12px;border-left:2px solid ${dark ? '#4a4d55' : '#c9ccd1'}"><p style="opacity:.7">On Tuesday, ${escapeHtml(sender)} wrote:</p><p>Hi Priya, here are the drawings we talked about.</p><p>Kind regards,</p>${plain}</div>`
+      ? `<div style="margin-top:22px;padding-left:12px;border-left:2px solid ${dark ? '#4a4d55' : '#c9ccd1'}">${message(`<p>On Tuesday, ${escapeHtml(sender)} wrote:</p><p>Hi Priya, here are the drawings we talked about.</p><p>Kind regards,</p>`)}${plain}</div>`
       : ''
-    return `<p>Hi Priya,</p><p>${reply ? 'Any luck with those drawings?' : 'Thanks for your time today. The updated drawings are attached.'}</p><p>Kind regards,</p>${sig}${quoted}`
+    return `${message(`<p>Hi Priya,</p><p>${reply ? 'Any luck with those drawings?' : 'Thanks for your time today. The updated drawings are attached.'}</p><p>Kind regards,</p>`)}${sig}${quoted}`
   }, [inBrowser, html, client, scenario, bare, reply, sender, dark])
 
   const frame = (

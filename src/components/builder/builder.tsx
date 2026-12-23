@@ -62,6 +62,7 @@ import { LayoutPanel } from './layout-panel'
 import { LookPanel } from './look-panel'
 import { api, SaveDialog, type Saved } from './save-dialog'
 import { SimplePanel, type Step } from './simple-panel'
+import { Start } from './start'
 import { FIRST_VIEW, SIMPLE_VIEW, Stage, type View } from './stage'
 import { TIP_LEVELS, TipsContext, type TipLevel } from './tips'
 import { useDesign } from './use-design'
@@ -101,6 +102,7 @@ interface Props {
 export function Builder({ accounts, ways, signedIn }: Props) {
   const { design, edit, load, undo, redo, canUndo, canRedo } = useDesign(useMemo(() => designFrom('side-by-side'), []))
   const [ready, setReady] = useState(false)
+  const [choosing, setChoosing] = useState(true)
   const [advanced, setAdvanced] = useState(false)
   const [step, setStep] = useState<Step>(0)
   const [tab, setTab] = useState<Target>('details')
@@ -142,7 +144,9 @@ export function Builder({ accounts, ways, signedIn }: Props) {
       draft = null
     }
     // Someone who has already picked a design carries on from their details.
-    if (savedId || linked || (draft && !isEmpty(draft.details))) setStep(1)
+    const started = Boolean(savedId || linked || (draft && !isEmpty(draft.details)))
+    if (started) setStep(1)
+    if (started || params.has('mode') || params.has('save') || mode === 'advanced') setChoosing(false)
     const start = async () => {
       if (savedId && accounts) {
         try {
@@ -179,7 +183,8 @@ export function Builder({ accounts, ways, signedIn }: Props) {
 
   // Keeping: this browser, and the address bar so the page can be bookmarked.
   useEffect(() => {
-    if (!ready) return
+    // Until they choose, a refresh should bring the choice back.
+    if (!ready || choosing) return
     const keep = () => store.set(DRAFT, JSON.stringify(design))
     // Leaving or closing the tab can beat the timer.
     window.addEventListener('pagehide', keep)
@@ -192,7 +197,7 @@ export function Builder({ accounts, ways, signedIn }: Props) {
       clearTimeout(timer)
       window.removeEventListener('pagehide', keep)
     }
-  }, [design, ready, saved])
+  }, [design, ready, choosing, saved])
 
   // Looking at images, once each, from this browser.
   const sources = IMAGE_SLOTS.map((s) => design.details.images[s].src.trim()).join('\n')
@@ -241,7 +246,11 @@ export function Builder({ accounts, ways, signedIn }: Props) {
   const exportHtml = useMemo(() => renderHtml(sized, { origin: site }), [sized, site])
   // The last step shows exactly what will be copied.
   const placeholders = advanced || step < 2 || !exportHtml
-  const previewHtml = useMemo(() => renderHtml(sized, { ghosts: placeholders ? GHOSTS : undefined, editable: true }), [sized, placeholders])
+  const example = isEmpty(design.details)
+  const previewHtml = useMemo(
+    () => renderHtml(sized, { ghosts: placeholders ? GHOSTS : undefined, editable: true, example }),
+    [sized, placeholders, example],
+  )
   const text = useMemo(() => renderText(sized), [sized])
   const checks = useMemo(() => runChecks(sized, exportHtml, slotProbes), [sized, exportHtml, slotProbes])
   const toFix = checks.filter((c) => c.level === 'fix').length
@@ -333,7 +342,18 @@ export function Builder({ accounts, ways, signedIn }: Props) {
     store.set(MODE, advanced ? 'simple' : 'advanced')
     setView(advanced ? SIMPLE_VIEW : FIRST_VIEW)
     setMobile('edit')
-    if (advanced) setStep(1)
+    if (advanced) setStep(isEmpty(design.details) ? 0 : 1)
+  }
+  const choose = (mode: 'simple' | 'advanced') => {
+    setAdvanced(mode === 'advanced')
+    store.set(MODE, mode)
+    setView(mode === 'advanced' ? FIRST_VIEW : SIMPLE_VIEW)
+    setStep(0)
+    setTab('details')
+    setMobile('edit')
+    setChoosing(false)
+    // The button they pressed has gone, so say where they are now.
+    setTimeout(() => document.getElementById('builder-title')?.focus({ preventScroll: true }), 0)
   }
   const pick = useCallback((id: string) => {
     setSelected(id)
@@ -356,10 +376,14 @@ export function Builder({ accounts, ways, signedIn }: Props) {
 
   const checksPanel = <ChecksPanel checks={checks} edit={edit} onGo={go} onDark={showDark} />
 
+  if (choosing) return <Start ready={ready} onPick={choose} />
+
   return (
     <TipsContext value={advanced ? tips : 'helpful'}>
       <div className="flex h-dvh flex-col" data-ready={ready}>
-        <h1 className="sr-only">Email signature builder</h1>
+        <h1 id="builder-title" tabIndex={-1} className="sr-only">
+          Email signature builder
+        </h1>
         <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3 md:gap-2 md:px-4">
           <Link href="/" aria-label={`${SITE.name}, home page`} className="mr-1 rounded-md">
             <Mark />
@@ -407,8 +431,8 @@ export function Builder({ accounts, ways, signedIn }: Props) {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          <Button variant="ghost" size="sm" onClick={switchMode} className="max-sm:hidden">
-            {advanced ? <Sparkles /> : <SlidersHorizontal />} {advanced ? 'Simple' : 'Advanced'}
+          <Button variant="outline" size="sm" onClick={switchMode} className="max-sm:hidden">
+            {advanced ? <Sparkles /> : <SlidersHorizontal />} {advanced ? 'Simple editor' : 'Advanced editor'}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -451,6 +475,7 @@ export function Builder({ accounts, ways, signedIn }: Props) {
                   setSelected(null)
                   setStep(0)
                   setMobile('edit')
+                  setChoosing(true)
                   edit(() => designFrom('side-by-side'))
                   toast.info('Started again. Undo brings the last one back.')
                 }}
@@ -554,6 +579,7 @@ export function Builder({ accounts, ways, signedIn }: Props) {
               reading={readingOrder(sized)}
               sender={design.details.name || GHOSTS.name}
               ghosts={ghosts}
+              example={example}
               simple={!advanced}
               selected={advanced && tab === 'layout' ? selected : null}
               onPick={advanced ? pick : pickSimple}

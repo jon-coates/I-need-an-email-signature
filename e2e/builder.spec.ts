@@ -83,9 +83,10 @@ test('a hostile link can’t run code or add its own markup', async ({ page }) =
 
 test('previews every app in dark mode with images off', async ({ page }) => {
   await open(page, '/build#template=side-by-side&name=Ada%20Lim')
-  await page.getByRole('radio', { name: 'Compare all' }).click()
-  await page.getByRole('button', { name: 'Dark mode', exact: true }).click()
-  await page.getByRole('button', { name: 'Images off' }).click()
+  await page.getByRole('combobox', { name: 'Mail app' }).click()
+  await page.getByRole('option', { name: 'Compare all' }).click()
+  await page.getByRole('switch', { name: 'Dark mode' }).click()
+  await page.getByRole('switch', { name: 'Hide images' }).click()
   await expect(page.locator('#stage iframe')).toHaveCount(7)
   await expect(page.locator('#stage iframe').nth(1).contentFrame().getByText('Ada Lim')).toBeVisible()
 })
@@ -164,4 +165,46 @@ test('on a phone, edit and preview take turns', async ({ browser }) => {
   await page.getByRole('button', { name: 'Back to editing' }).click()
   await expect(page.getByLabel('Name', { exact: true })).toBeVisible()
   await page.close()
+})
+
+test('reads the signature aloud, only with a voice on the device', async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: { text: string; voice: string }[] = []
+    let queue: SpeechSynthesisUtterance[] = []
+    const synth = {
+      getVoices: () => [
+        { name: 'Online', lang: 'en-AU', localService: false, default: true },
+        { name: 'Device', lang: 'en-GB', localService: true, default: false },
+      ],
+      speak(u: SpeechSynthesisUtterance) {
+        said.push({ text: u.text, voice: u.voice!.name })
+        queue.push(u)
+        if (queue.length === 1) setTimeout(() => u.onstart?.({} as SpeechSynthesisEvent))
+      },
+      cancel: () => (queue = []),
+      addEventListener() {},
+      removeEventListener() {},
+    }
+    Object.defineProperty(window, 'speechSynthesis', { value: synth })
+    Object.assign(window, {
+      said,
+      finish: () => queue.at(-1)?.onend?.({} as SpeechSynthesisEvent),
+      SpeechSynthesisUtterance: function (this: { text: string }, text: string) {
+        this.text = text
+      },
+    })
+  })
+  await open(page, '/build#template=plain&name=Ada%20Lim&mobile=%2B61491570156')
+  await page.getByRole('tab', { name: 'Screen reader' }).click()
+  await page.getByRole('button', { name: 'Listen' }).click()
+  await expect(page.locator('[data-speaking]')).toHaveText('Ada Lim')
+  expect(await page.evaluate(() => (window as unknown as { said: unknown }).said)).toEqual([
+    { text: 'Ada Lim', voice: 'Device' },
+    { text: '+61491570156, link', voice: 'Device' },
+  ])
+  await page.evaluate(() => (window as unknown as { finish: () => void }).finish())
+  await expect(page.getByRole('button', { name: 'Listen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Listen' }).click()
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.locator('[data-speaking]')).toHaveCount(0)
 })

@@ -2,7 +2,7 @@
 
 import { cn } from 'cn'
 import { ArrowLeft, ArrowRight, Check, Copy, ImageIcon, Moon, PartyPopper, Wand2 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import type { Check as SigCheck, Target } from '@/lib/sig/checks'
@@ -38,6 +38,7 @@ interface Props {
 export function SimplePanel(p: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
+  const [picked, setPicked] = useState(false)
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -46,7 +47,7 @@ export function SimplePanel(p: Props) {
     heading.current?.focus({ preventScroll: true })
     heading.current?.closest('[data-scroll]')?.scrollTo({ top: 0 })
   }, [p.step])
-  const title = ['Pick a template', 'Add your details', 'Copy your signature'][p.step]
+  const title = ['Pick a colour and template', 'Add your details', 'Copy your signature'][p.step]
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -80,7 +81,7 @@ export function SimplePanel(p: Props) {
         <h2 ref={heading} tabIndex={-1} className="mb-4 text-xl font-semibold outline-none">
           {title}
         </h2>
-        {p.step === 0 && <Pick {...p} />}
+        {p.step === 0 && <Pick {...p} picked={picked} onPicked={() => setPicked(true)} />}
         {p.step === 1 && <Fill {...p} />}
         {p.step === 2 && <Finish {...p} />}
       </div>
@@ -110,24 +111,31 @@ export function StepButtons({ step, setStep }: Pick<Props, 'step' | 'setStep'>) 
   )
 }
 
-function Pick({ design, edit }: Props) {
+function Pick({ design, edit, picked, onPicked }: Props & { picked: boolean; onPicked: () => void }) {
+  const colour: Edit = (change, key) => {
+    onPicked()
+    edit(change, key)
+  }
   return (
     <div className="grid gap-7">
-      {isCustom(design) && (
-        <p className="bg-canary-soft rounded-lg p-3 text-sm leading-snug">
-          You’ve changed this layout. Choosing a template replaces it, and Undo brings it back.
-        </p>
-      )}
-      <TemplatePicker design={design} edit={edit} tags />
       <section className="grid gap-3">
         <h3 className="text-base font-semibold">Colour</h3>
-        <Swatches design={design} edit={edit} />
+        <Swatches design={design} edit={colour} />
         <ColourField
           label="Or use your own"
           value={design.look.accent}
-          onChange={(accent) => edit((d) => ({ ...d, look: { ...d.look, accent } }), 'accent')}
+          onChange={(accent) => colour((d) => ({ ...d, look: { ...d.look, accent } }), 'accent')}
           hint="Paste your brand colour’s code, or click the square to choose one."
         />
+      </section>
+      <section className="grid gap-3">
+        <h3 className="text-base font-semibold">Template</h3>
+        {isCustom(design) && (
+          <p className="bg-canary-soft rounded-lg p-3 text-sm leading-snug">
+            You’ve changed this layout. Choosing a template replaces it, and Undo brings it back.
+          </p>
+        )}
+        <TemplatePicker design={design} edit={edit} tags picked={picked} />
       </section>
     </div>
   )
@@ -322,7 +330,7 @@ function Finish({ checks, edit, ready, onCopy, onGo, onDark, setStep }: Props) {
   if (!ready)
     return (
       <div className="grid gap-4">
-        <p className="leading-relaxed">There’s nothing to copy yet. The faint text in the preview is only an example.</p>
+        <p className="leading-relaxed">There’s nothing to copy yet. The signature in the preview is only an example.</p>
         <Button className="justify-self-start" onClick={() => setStep(1)}>
           <ArrowLeft /> Add your details
         </Button>

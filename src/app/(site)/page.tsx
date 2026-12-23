@@ -126,8 +126,8 @@ export default function Home() {
             visual={
               <ul className="grid gap-2 text-sm">
                 {[
-                  ['Simple', 'Three steps: template, details, copy'],
-                  ['Advanced', 'The layout, fonts, colours, HTML and every check'],
+                  ['Use a template', 'Three steps: template, details, copy'],
+                  ['Use the advanced editor', 'The layout, fonts, colours, HTML and every check'],
                 ].map(([a, b], i) => (
                   <li key={a} className={`flex items-center gap-3 rounded-lg border p-3 ${i === 0 ? 'border-foreground' : ''}`}>
                     <span
@@ -144,7 +144,8 @@ export default function Home() {
               </ul>
             }
           >
-            The builder opens in Simple. If you’d like to change more, switch to Advanced. Your signature comes with you.
+            Most people only need a template. If you’d like to change more later, switch to the advanced editor. Your signature comes with
+            you.
           </Card>
           <Card
             icon={Check}
@@ -214,7 +215,8 @@ export default function Home() {
               </div>
             }
           >
-            In Advanced, every template is made of rows, columns and blocks. Drag them around, or click part of the preview to edit it.
+            In the advanced editor, every template is made of rows, columns and blocks. Drag them around, or click part of the preview to
+            edit it.
           </Card>
         </div>
       </Section>
@@ -224,7 +226,7 @@ export default function Home() {
         lead="Each one fits a phone and stays well inside Gmail’s limit. Two of them have no images at all."
       >
         <div className="grid gap-4 md:grid-cols-3">
-          {['letterhead', 'studio', 'plain'].map((id) => {
+          {['side-by-side', 'letterhead', 'plain'].map((id) => {
             const t = TEMPLATES.find((x) => x.id === id)!
             return (
               <Link

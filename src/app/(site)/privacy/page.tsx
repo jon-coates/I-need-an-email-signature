@@ -23,6 +23,10 @@ export default function Page() {
             Links made by the builder keep your details after a #, which browsers don’t send to the server. If you use a link with a ?
             instead, the details are part of the address and can appear in the server’s logs.
           </li>
+          <li>
+            If you listen to your signature, a voice on your device reads it. The builder doesn’t use voices that send the words to a
+            server.
+          </li>
           <li>Images you prepare are processed on your computer and never uploaded.</li>
           <li>When you add an image link, your browser loads the image from wherever it’s hosted to check that it works.</li>
           <li>

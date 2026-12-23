@@ -52,6 +52,8 @@ test('the simple builder has no accessibility errors axe can find', async ({ pag
   await page.goto('/build')
   await expect(page.locator('[data-ready=true]')).toBeVisible()
   expect(await audit(page)).toEqual([])
+  await page.getByRole('button', { name: 'Use a template' }).click()
+  expect(await audit(page)).toEqual([])
   await page.getByRole('button', { name: /^Next/ }).click()
   await page.getByLabel('Name', { exact: true }).fill('Ada Lim')
   await page.getByLabel('Mobile').fill('0491 570 156')

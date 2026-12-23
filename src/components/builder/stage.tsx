@@ -1,32 +1,17 @@
 'use client'
 
-import { cn } from 'cn'
-import {
-  Code,
-  Copy,
-  ImageOff,
-  LayoutGrid,
-  Link2,
-  Mail,
-  Monitor,
-  Moon,
-  Reply,
-  ScanLine,
-  Smartphone,
-  TriangleAlert,
-  Volume2,
-  AlignLeft,
-  Type,
-} from 'lucide-react'
+import { Code, Copy, LayoutGrid, Mail, Monitor, Smartphone, Volume2, AlignLeft } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { MailPreview } from '@/components/preview/mail-preview'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Toggle } from '@/components/ui/toggle'
+import { Segments, ViewBar, ViewSwitch } from '@/components/preview/view-bar'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GMAIL_LIMIT } from '@/lib/sig/checks'
 import { CLIENTS, getClient, type ClientId, type Scenario } from '@/lib/sig/clients'
 import type { ReadingItem } from '@/lib/sig/render'
+import { Listen } from './listen'
 import { Hint, useTips } from './tips'
 
 export interface View {
@@ -42,18 +27,14 @@ export const FIRST_VIEW: View = {
   xray: false,
 }
 
-const TOGGLE = 'bg-background data-[state=on]:bg-canary-soft data-[state=on]:border-foreground data-[state=on]:text-foreground'
-
-const EVERY: { id: View['client']; name: string; where: 'desktop' | 'phone' | 'all' }[] = [
-  { id: 'all', name: 'Compare all', where: 'all' },
-  ...CLIENTS,
-]
 /** Apple Mail and Gmail on iPhone both recolour in dark mode, so the switch always shows something. */
-const SIMPLE: typeof EVERY = [
-  { id: 'apple-mail', name: 'On a computer', where: 'desktop' },
-  { id: 'gmail-iphone', name: 'On a phone', where: 'phone' },
-  { id: 'all', name: 'In every app', where: 'all' },
-]
+const SIMPLE = [
+  { id: 'apple-mail', name: 'Computer', icon: Monitor },
+  { id: 'gmail-iphone', name: 'Phone', icon: Smartphone },
+  { id: 'all', name: 'All apps', icon: LayoutGrid },
+] as const
+
+const VIEW = 'h-8 px-3 text-[0.8125rem] data-[state=active]:bg-muted data-[state=active]:shadow-none!'
 
 export const SIMPLE_VIEW: View = { ...FIRST_VIEW, client: 'apple-mail' }
 
@@ -66,6 +47,8 @@ interface Props {
   reading: ReadingItem[]
   sender: string
   ghosts: boolean
+  /** Nothing in it is theirs yet. */
+  example: boolean
   /** Fewer apps to choose from, and only the preview. */
   simple: boolean
   selected: string | null
@@ -85,79 +68,64 @@ export function Stage(p: Props) {
   return (
     <Tabs defaultValue="preview" className="gap-5">
       {!p.simple && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <TabsList aria-label="View">
-            <TabsTrigger value="preview">
-              <Mail /> Preview
+        <TabsList aria-label="View" className="bg-background h-11! w-full border p-1.5 sm:w-fit">
+          <TabsTrigger value="preview" className={VIEW}>
+            <Mail /> Preview
+          </TabsTrigger>
+          <TabsTrigger value="text" className={VIEW}>
+            <AlignLeft className="max-sm:hidden" /> Text only
+          </TabsTrigger>
+          <TabsTrigger value="reader" className={VIEW}>
+            <Volume2 className="max-sm:hidden" /> <span className="hidden sm:inline">Screen reader</span>
+            <span className="sm:hidden">Read out</span>
+          </TabsTrigger>
+          {level === 'deep' && (
+            <TabsTrigger value="code" className={VIEW}>
+              <Code className="max-sm:hidden" /> HTML
             </TabsTrigger>
-            <TabsTrigger value="text">
-              <AlignLeft /> Text only
-            </TabsTrigger>
-            <TabsTrigger value="reader">
-              <Volume2 /> <span className="hidden sm:inline">Screen reader</span>
-              <span className="sm:hidden">Read out</span>
-            </TabsTrigger>
-            {level === 'deep' && (
-              <TabsTrigger value="code">
-                <Code /> HTML
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </div>
+          )}
+        </TabsList>
       )}
 
       <TabsContent value="preview" className="grid gap-5">
-        <div className={cn('grid gap-3', p.simple && 'justify-items-center')}>
-          <div
-            className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] md:flex-wrap"
-            role="radiogroup"
-            aria-label="Mail app"
-          >
-            {(p.simple ? SIMPLE : EVERY).map((c) => {
-              const Icon = c.where === 'all' ? LayoutGrid : c.where === 'phone' ? Smartphone : Monitor
-              const on = view.client === c.id
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => set({ client: c.id })}
-                  className={cn(
-                    'focus-visible:ring-ring/50 flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]',
-                    on ? 'bg-foreground text-background border-foreground' : 'bg-background hover:border-input',
-                  )}
-                >
-                  <Icon className="size-3.5" /> {c.name}
-                </button>
-              )
-            })}
+        <ViewBar className={p.simple ? 'mx-auto max-w-[640px]' : ''}>
+          {p.simple ? (
+            <Segments
+              label="Mail app"
+              options={SIMPLE}
+              value={view.client as (typeof SIMPLE)[number]['id']}
+              onChange={(client) => set({ client })}
+              className="max-sm:w-full"
+            />
+          ) : (
+            <Select value={view.client} onValueChange={(v) => set({ client: v as View['client'] })}>
+              <SelectTrigger aria-label="Mail app" className="w-52 font-medium shadow-none max-sm:w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">
+                  <LayoutGrid /> Compare all
+                </SelectItem>
+                {(['desktop', 'phone'] as const).map((where) => (
+                  <SelectGroup key={where}>
+                    <SelectLabel>{where === 'desktop' ? 'On a computer' : 'On a phone'}</SelectLabel>
+                    {CLIENTS.filter((c) => c.where === where).map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {where === 'desktop' ? <Monitor /> : <Smartphone />} {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <div className="flex flex-wrap gap-x-5 px-2" role="group" aria-label="Situations">
+            <ViewSwitch label="Hide images" checked={!view.scenario.images} onChange={(off) => scene({ images: !off })} />
+            <ViewSwitch label="Dark mode" checked={view.scenario.dark} onChange={(dark) => scene({ dark })} />
+            {!p.simple && <ViewSwitch label="In a reply" checked={view.reply} onChange={(reply) => set({ reply })} />}
+            {level === 'deep' && <ViewSwitch label="Table outlines" checked={view.xray} onChange={(x) => set({ xray: x })} />}
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Situations">
-            <Toggle
-              variant="outline"
-              size="sm"
-              className={TOGGLE}
-              pressed={!view.scenario.images}
-              onPressedChange={(off) => scene({ images: !off })}
-            >
-              <ImageOff /> Images off
-            </Toggle>
-            <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.scenario.dark} onPressedChange={(dark) => scene({ dark })}>
-              <Moon /> Dark mode
-            </Toggle>
-            {!p.simple && (
-              <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.reply} onPressedChange={(reply) => set({ reply })}>
-                <Reply /> In a reply
-              </Toggle>
-            )}
-            {level === 'deep' && (
-              <Toggle variant="outline" size="sm" className={TOGGLE} pressed={view.xray} onPressedChange={(x) => set({ xray: x })}>
-                <ScanLine /> Table outlines
-              </Toggle>
-            )}
-          </div>
-        </div>
+        </ViewBar>
 
         {client ? (
           <div className="grid gap-3">
@@ -201,8 +169,10 @@ export function Stage(p: Props) {
             ))}
           </div>
         )}
-        <p className="text-muted-foreground mx-auto max-w-[60ch] text-center text-xs leading-relaxed">
-          {p.ghosts && 'Faint text is a placeholder and won’t be copied. '}
+        <p className="text-muted-foreground mx-auto max-w-[60ch] text-center text-xs leading-relaxed text-balance">
+          {p.example
+            ? 'This is an example. Your details replace it as you type. '
+            : p.ghosts && 'Faint text is a placeholder and won’t be copied. '}
           These are simulations built from published support data, not the apps themselves. Send yourself a test before you rely on it.
         </p>
       </TabsContent>
@@ -214,23 +184,8 @@ export function Stage(p: Props) {
         </pre>
       </TabsContent>
 
-      <TabsContent value="reader" className="grid gap-3">
-        <Hint>What someone hears, in order. Anything marked in red tells them nothing.</Hint>
-        <ol className="bg-background divide-y rounded-xl border">
-          {p.reading.map((r, i) => {
-            const Icon = r.kind === 'link' ? Link2 : r.kind === 'image' ? Monitor : r.kind === 'missing' ? TriangleAlert : Type
-            return (
-              <li key={i} className={cn('flex items-baseline gap-3 px-5 py-3 text-sm', r.kind === 'missing' && 'text-fix')}>
-                <Icon className="size-4 shrink-0 translate-y-0.5 opacity-60" aria-hidden />
-                <span>
-                  {r.text}
-                  {r.kind !== 'text' && r.kind !== 'missing' && <span className="text-muted-foreground">, {r.kind}</span>}
-                </span>
-              </li>
-            )
-          })}
-          {p.reading.length === 0 && <li className="text-muted-foreground px-5 py-3 text-sm">Add your details to hear the signature.</li>}
-        </ol>
+      <TabsContent value="reader">
+        <Listen items={p.reading} />
       </TabsContent>
 
       <TabsContent value="code" className="grid gap-3">
